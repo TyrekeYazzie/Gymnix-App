@@ -5,6 +5,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import CategoryIcon from '@/components/CategoryIcon';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { getWorkoutCategories } from '@/constants/workoutCategories';
@@ -154,7 +155,7 @@ export default function Templates() {
                     const c = getCategory(cat);
                     return (
                       <View key={cat} style={[styles.categoryPill, { borderColor: c?.color ?? colors.borderDefault }]}>
-                        <Ionicons name={c?.icon ?? 'ellipse-outline'} size={12} color={c?.color ?? colors.textMuted} />
+                        <CategoryIcon icon={c?.icon ?? 'ellipse-outline'} size={12} color={c?.color ?? colors.textMuted} />
                         <Text style={[styles.categoryPillText, { color: c?.color ?? colors.textMuted }]}>{cat}</Text>
                       </View>
                     );

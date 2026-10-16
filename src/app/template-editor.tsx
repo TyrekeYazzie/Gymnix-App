@@ -6,6 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import CategoryIcon from '@/components/CategoryIcon';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { getWorkoutCategories } from '@/constants/workoutCategories';
@@ -185,7 +186,7 @@ export default function TemplateEditor() {
                   <View key={`${ex.name}-${i}`}>
                     <View style={styles.exerciseRow}>
                       <View style={[styles.exerciseIcon, { borderColor: cat?.color ?? colors.borderDefault }]}>
-                        <Ionicons name={cat?.icon ?? 'barbell-outline'} size={16} color={cat?.color ?? colors.textMuted} />
+                        <CategoryIcon icon={cat?.icon ?? 'workouts'} size={16} color={cat?.color ?? colors.textMuted} />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={styles.exerciseName}>{ex.name}</Text>
@@ -249,7 +250,7 @@ export default function TemplateEditor() {
                     accessibilityLabel={`${c.name} exercises`}
                     accessibilityState={{ selected: exCategory === c.name }}
                   >
-                    <Ionicons name={c.icon} size={14} color={exCategory === c.name ? colors.textInverse : c.color} />
+                    <CategoryIcon icon={c.icon} size={14} color={exCategory === c.name ? colors.textInverse : c.color} />
                     <Text style={[styles.categoryName, exCategory === c.name && { color: colors.textInverse }]}>
                       {c.name}
                     </Text>

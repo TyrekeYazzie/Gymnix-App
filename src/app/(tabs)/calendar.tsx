@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Image, Modal, Dim
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import CategoryIcon from '@/components/CategoryIcon';
 import GymnixIcon from '@/components/GymnixIcon';
 import { supabase } from '@/lib/supabase';
 import { emitLogsChanged, onLogsChanged } from '@/lib/logEvents';
@@ -351,7 +352,7 @@ export default function CalendarScreen() {
                       accessibilityLabel={`Edit ${w.name}`}
                     >
                       <Text style={styles.detailRowText}>
-                        <Ionicons name={cat?.icon ?? 'barbell-outline'} size={13} color={cat?.color ?? colors.primary} /> {w.name}
+                        <CategoryIcon icon={cat?.icon ?? 'workouts'} size={13} color={cat?.color ?? colors.primary} /> {w.name}
                       </Text>
                       <View style={styles.detailRowRight}>
                         <Text style={styles.detailRowMeta}>{w.sets?.length ?? 0} sets</Text>

@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import Slider from '@react-native-community/slider';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import CategoryIcon from '@/components/CategoryIcon';
 import GymnixIcon from '@/components/GymnixIcon';
 import { supabase } from '@/lib/supabase';
 import { logDay, logTimestamp } from '@/utils/logDay';
@@ -517,8 +518,8 @@ export default function WorkoutLog({ visible, onClose, onSaved, initialCategory,
                     onPress={() => handleCategoryChange(c.name)}
                     activeOpacity={0.75}
                   >
-                    <Ionicons
-                      name={c.icon}
+                    <CategoryIcon
+                      icon={c.icon}
                       size={16}
                       color={category === c.name ? colors.textInverse : c.color}
                     />

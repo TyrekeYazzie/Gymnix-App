@@ -5,6 +5,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import CategoryIcon from '@/components/CategoryIcon';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/context/ProfileContext';
@@ -107,13 +108,13 @@ export default function Routine() {
               : selected.length === 1
                 ? (
                     <>
-                      <Ionicons name={getCategory(selected[0])?.icon ?? 'ellipse-outline'} size={12} color={colors.primary} /> {selected[0]}
+                      <CategoryIcon icon={getCategory(selected[0])?.icon ?? 'ellipse-outline'} size={12} color={colors.primary} /> {selected[0]}
                     </>
                   )
                 : selected.map((c, i) => (
                     <React.Fragment key={c}>
                       {i > 0 ? ' ' : ''}
-                      <Ionicons name={getCategory(c)?.icon ?? 'ellipse-outline'} size={12} color={colors.primary} />
+                      <CategoryIcon icon={getCategory(c)?.icon ?? 'ellipse-outline'} size={12} color={colors.primary} />
                     </React.Fragment>
                   ));
 
@@ -157,7 +158,7 @@ export default function Routine() {
                           activeOpacity={0.75}
                         >
                           <Text style={[styles.chipText, isOn && styles.chipTextActive]}>
-                            <Ionicons name={c.icon} size={12} color={isOn ? colors.textInverse : colors.textSecondary} /> {c.name}
+                            <CategoryIcon icon={c.icon} size={12} color={isOn ? colors.textInverse : colors.textSecondary} /> {c.name}
                           </Text>
                         </TouchableOpacity>
                       );

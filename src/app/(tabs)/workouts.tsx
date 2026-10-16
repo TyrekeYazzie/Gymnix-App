@@ -5,6 +5,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import CategoryIcon from '@/components/CategoryIcon';
 import GymnixIcon from '@/components/GymnixIcon';
 import { supabase } from '@/lib/supabase';
 import { onLogsChanged } from '@/lib/logEvents';
@@ -304,8 +305,8 @@ export default function Workouts() {
                 accessibilityState={{ selected: activeFilter === cat.name }}
                 accessibilityHint="Double tap and hold to log a workout directly in this category"
               >
-                <Ionicons
-                  name={cat.icon}
+                <CategoryIcon
+                  icon={cat.icon}
                   size={14}
                   color={activeFilter === cat.name ? colors.textInverse : cat.color}
                 />
@@ -343,7 +344,7 @@ export default function Workouts() {
                 activeOpacity={0.7}
               >
                 <View style={[styles.workoutIcon, { borderColor: cat?.color ?? colors.primary }]}>
-                  <Ionicons name={cat?.icon ?? 'barbell-outline'} size={18} color={cat?.color ?? colors.primary} />
+                  <CategoryIcon icon={cat?.icon ?? 'workouts'} size={18} color={cat?.color ?? colors.primary} />
                 </View>
                 <View style={styles.workoutLeft}>
                   <Text style={styles.workoutName}>{workout.name}</Text>
