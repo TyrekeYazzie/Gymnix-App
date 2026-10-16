@@ -48,3 +48,18 @@ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+## The Noun Project icons
+
+The filled icons in `GYMNIX_FILLED_ICONS` (`src/constants/gymnixIcons.ts`)
+are from The Noun Project (https://thenounproject.com), licensed under
+Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/).
+They were traced to vector paths, cropped, and some were thickened.
+
+- Calendar by Anggara Putra from Noun Project
+- Dumbbell by Popular from Noun Project
+- Chicken leg by Valone from Noun Project
+- Legs by iconsmind.com from Noun Project
+- Back by Symbolon from Noun Project
+- Shoulder by omeneko from Noun Project
+- Arm by Draftphic and akitosono from Noun Project
