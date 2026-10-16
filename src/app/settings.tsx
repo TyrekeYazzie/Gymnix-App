@@ -291,6 +291,13 @@ export default function Settings() {
             onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)}
           />
           <View style={styles.rowDivider} />
+          <SettingsRow
+            icon="ribbon-outline"
+            iconColor={colors.neonBlue}
+            label="Credits"
+            onPress={() => router.push('/credits')}
+          />
+          <View style={styles.rowDivider} />
           <SettingsRow icon="information-circle-outline" iconColor={colors.textMuted} label="App Version" value={appVersion} />
         </View>
 
