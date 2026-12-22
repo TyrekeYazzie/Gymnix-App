@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FONT_SIZES, FONT_WEIGHTS, SPACING, RADIUS, Theme } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
+import ResendConfirmation from '@/components/ResendConfirmation';
 import { recordFailedAttempt, isLockedOut, getRemainingLockoutTime, resetAttempts } from '@/utils/rateLimiter';
 
 function formatLockoutTime(seconds: number): string {
@@ -22,6 +23,8 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // The address that logged in correctly but isn't confirmed yet, if any.
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState('');
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -39,6 +42,7 @@ export default function Login() {
 
     setLoading(true);
     setError('');
+    setUnconfirmedEmail('');
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -56,7 +60,8 @@ export default function Login() {
             setError('Incorrect email or password');
           }
         } else if (error.message.includes('Email not confirmed')) {
-          setError('Please verify your email before logging in');
+          setError('Please confirm your email before logging in. Tap the link we emailed you.');
+          setUnconfirmedEmail(cleanEmail);
         } else if (error.message.includes('Too many requests')) {
           setError('Too many attempts. Please wait a moment and try again');
         } else {
@@ -92,12 +97,14 @@ export default function Login() {
           </View>
         ) : null}
 
+        {unconfirmedEmail ? <ResendConfirmation email={unconfirmedEmail} /> : null}
+
         <TextInput
           style={[INPUT.default, { borderColor: colors.borderDefault, marginBottom: SPACING.md }]}
           placeholder="you@example.com"
           placeholderTextColor={colors.textMuted}
           value={email}
-          onChangeText={(text) => { setEmail(text); setError(''); }}
+          onChangeText={(text) => { setEmail(text); setError(''); setUnconfirmedEmail(''); }}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"

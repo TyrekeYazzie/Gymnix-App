@@ -10,7 +10,8 @@ import type { AuthError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { Theme } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
-import { PRIVACY_URL, TERMS_URL } from '@/constants/links';
+import { EMAIL_CONFIRMED_URL, PRIVACY_URL, TERMS_URL } from '@/constants/links';
+import ResendConfirmation from '@/components/ResendConfirmation';
 import { validateName, validateEmail, validatePassword, sanitizeInput } from '@/utils/validation';
 
 // Plain-language versions of the sign-up errors people actually hit.
@@ -23,6 +24,9 @@ function signupErrorMessage(error: AuthError): string {
     return 'Too many sign-up attempts. Please wait a few minutes and try again.';
   }
   if (error.code === 'weak_password') return error.message;
+  if (msg.includes('confirmation email')) {
+    return "We couldn't send your confirmation email. Please try again in a few minutes.";
+  }
   if (error.name === 'AuthRetryableFetchError') {
     return "Couldn't reach the server. Check your connection and try again.";
   }
@@ -71,7 +75,7 @@ export default function Signup() {
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
-        options: { data: { full_name: cleanName } }
+        options: { data: { full_name: cleanName }, emailRedirectTo: EMAIL_CONFIRMED_URL }
       });
       if (error) { setError(signupErrorMessage(error)); return; }
       // With email confirmation off, Supabase signs the new account straight
@@ -96,9 +100,16 @@ export default function Signup() {
           <Text style={styles.subtitle}>
             We sent a confirmation link to {email.trim()}. Tap it, then log in.
           </Text>
+          {/* Supabase reports success, but sends nothing, when the address is
+              already registered, so that sign-up can't reveal who has an
+              account. This covers that case without giving it away. */}
+          <Text style={styles.hint}>
+            No email? Check your spam folder. If you already have an account with this address, log in instead.
+          </Text>
+          <ResendConfirmation email={email.trim().toLowerCase()} startOnCooldown />
           <TouchableOpacity
             style={styles.button}
-            onPress={() => router.push('/(auth)/login')}
+            onPress={() => router.replace('/(auth)/login')}
           >
             <Text style={styles.buttonText}>Back to Login</Text>
           </TouchableOpacity>
