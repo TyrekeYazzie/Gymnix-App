@@ -72,8 +72,8 @@ export default function ChooseUsernameScreen() {
   };
 
   const hint: { text: string; color: string } = {
-    idle:      { text: '3–20 characters: letters, numbers and _', color: colors.textMuted },
-    checking:  { text: 'Checking…', color: colors.textMuted },
+    idle:      { text: '3–20 characters: letters, numbers and _', color: colors.textSecondary },
+    checking:  { text: 'Checking…', color: colors.textSecondary },
     available: { text: `@${username} is available`, color: colors.neonGreen },
     taken:     { text: `@${username} is taken — try another`, color: colors.accent },
     invalid:   { text: 'Use 3–20 letters, numbers or _', color: colors.accent },
@@ -134,12 +134,12 @@ function makeStyles(theme: Theme) {
     container: { flex: 1, backgroundColor: colors.bgPrimary },
     inner: { flex: 1, padding: SPACING.lg, paddingTop: SPACING.xxl },
     title: {
-      fontSize: FONT_SIZES.xxl,
+      fontSize: 30,
       fontWeight: FONT_WEIGHTS.black,
       color: colors.textPrimary,
       marginBottom: SPACING.xs,
     },
-    subtitle: { fontSize: FONT_SIZES.sm, color: colors.textSecondary, marginBottom: SPACING.xl, lineHeight: 20 },
+    subtitle: { fontSize: 17, color: colors.textSecondary, marginBottom: SPACING.xl, lineHeight: 24 },
     inputWrap: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -152,15 +152,15 @@ function makeStyles(theme: Theme) {
     },
     at: { fontSize: FONT_SIZES.lg, color: colors.textMuted, fontWeight: FONT_WEIGHTS.bold },
     input: { flex: 1, fontSize: FONT_SIZES.lg, color: colors.textPrimary, paddingVertical: SPACING.md },
-    hint: { fontSize: FONT_SIZES.xs, marginTop: SPACING.sm, marginBottom: SPACING.xl },
+    hint: { fontSize: 15, marginTop: SPACING.sm, marginBottom: SPACING.xl },
     button: {
       backgroundColor: colors.primary,
       borderRadius: RADIUS.md,
       paddingVertical: 14,
       alignItems: 'center',
     },
-    buttonText: { color: colors.textInverse, fontWeight: FONT_WEIGHTS.bold, fontSize: FONT_SIZES.md },
+    buttonText: { color: colors.textInverse, fontWeight: FONT_WEIGHTS.bold, fontSize: 17 },
     logout: { alignItems: 'center', padding: SPACING.lg },
-    logoutText: { color: colors.textMuted, fontSize: FONT_SIZES.sm },
+    logoutText: { color: colors.textSecondary, fontSize: FONT_SIZES.lg },
   });
 }

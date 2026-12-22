@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  ScrollView, StyleSheet, KeyboardAvoidingView, Platform, Alert,
+  ScrollView, StyleSheet, KeyboardAvoidingView, Platform, Alert, Image, Keyboard,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import GymnixIcon from '@/components/GymnixIcon';
@@ -13,7 +14,7 @@ import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/context/ThemeContext';
 import { validateName, sanitizeInput } from '@/utils/validation';
 import {
-  FONT_SIZES, FONT_WEIGHTS,
+  FONT_WEIGHTS,
   SPACING, RADIUS, Theme, Colors
 } from '@/constants/theme';
 
@@ -23,10 +24,10 @@ const GOAL_SUGGESTIONS = ['Build muscle', 'Lose weight', 'Get stronger', 'Improv
 
 function getTourItems(colors: Colors): { icon: GymnixIconName; title: string; body: string; color: string }[] {
   return [
-    { icon: 'workouts',    title: 'Log everything',        body: 'Workouts, cardio, meals, water, and weight — all in one place.', color: colors.primary },
-    { icon: 'xp',          title: 'Earn XP & rank up',      body: 'Every log earns XP. Climb through ranks as you build consistency.', color: colors.neonYellow },
-    { icon: 'achievement', title: 'Unlock achievements',    body: 'Hit milestones and streaks to unlock badges.', color: colors.neonOrange },
-    { icon: 'leaderboard', title: 'Compete on leaderboards', body: 'See how your streak, strength, and cardio stack up against others.', color: colors.neonGreen },
+    { icon: 'workouts',    title: 'Log everything',        body: 'Workouts, cardio, meals, water and weight in one place.', color: colors.primary },
+    { icon: 'xp',          title: 'Earn XP and rank up',    body: 'Every log earns XP. Stay consistent to climb the ranks.', color: colors.neonYellow },
+    { icon: 'achievement', title: 'Unlock achievements',    body: 'Hit milestones and streaks to collect badges.', color: colors.neonOrange },
+    { icon: 'leaderboard', title: 'Compete on leaderboards', body: 'See how you stack up against friends and everyone else.', color: colors.neonGreen },
   ];
 }
 
@@ -41,6 +42,7 @@ export default function OnboardingScreen() {
 
   const [step, setStep] = useState(0);
   const [saving, setSaving] = useState(false);
+  const firstName = profile?.full_name?.trim().split(/\s+/)[0] ?? '';
 
   const [name, setName] = useState(profile?.full_name ?? '');
   const [age, setAge] = useState(profile?.age?.toString() ?? '');
@@ -146,146 +148,177 @@ export default function OnboardingScreen() {
   };
 
   const next = () => {
+    Keyboard.dismiss();
     if (step < STEP_COUNT - 1) setStep(step + 1);
     else finish();
   };
-  const back = () => { if (step > 0) setStep(step - 1); };
+  const back = () => { Keyboard.dismiss(); if (step > 0) setStep(step - 1); };
+  const isLastStep = step === STEP_COUNT - 1;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-
-        {/* Progress dots + skip */}
-        <View style={styles.topRow}>
-          <View style={styles.dots}>
-            {Array.from({ length: STEP_COUNT }).map((_, i) => (
-              <View key={i} style={[styles.dot, i === step && styles.dotActive]} />
-            ))}
-          </View>
-          <TouchableOpacity onPress={finish} disabled={saving} activeOpacity={0.7}>
-            <Text style={styles.skipText}>Skip</Text>
-          </TouchableOpacity>
-        </View>
-
-        {step === 0 && (
-          <View style={styles.stepBlock}>
-            <Text style={styles.title}>Welcome to Gymnix</Text>
-            <Text style={styles.subtitle}>
-              A quick setup so your dashboard, goals, and gamification start off accurate — takes under a minute.
-            </Text>
-          </View>
-        )}
-
-        {step === 1 && (
-          <View style={styles.stepBlock}>
-            <Text style={styles.title}>About you</Text>
-            <Text style={styles.subtitle}>Used to personalize your calorie/macro targets later — you can change any of this in Settings.</Text>
-
-            <View style={styles.unitsRow}>
-              <TouchableOpacity
-                style={[styles.unitButton, units === 'metric' && styles.unitButtonActive]}
-                onPress={() => handleUnitsChange('metric')}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.unitButtonText, units === 'metric' && styles.unitButtonTextActive]}>Metric</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.unitButton, units === 'imperial' && styles.unitButtonActive]}
-                onPress={() => handleUnitsChange('imperial')}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.unitButtonText, units === 'imperial' && styles.unitButtonTextActive]}>Imperial</Text>
-              </TouchableOpacity>
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+          {/* Progress dots + skip */}
+          <View style={styles.topRow}>
+            <View style={styles.dots}>
+              {Array.from({ length: STEP_COUNT }).map((_, i) => (
+                <View key={i} style={[styles.dot, i === step && styles.dotActive]} />
+              ))}
             </View>
+            {/* The last step's button does the same thing, so no Skip there. */}
+            {!isLastStep && (
+              <TouchableOpacity
+                onPress={finish}
+                disabled={saving}
+                activeOpacity={0.7}
+                hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
+                accessibilityRole="button"
+                accessibilityLabel="Skip setup"
+              >
+                <Text style={styles.skipText}>Skip</Text>
+              </TouchableOpacity>
+            )}
+          </View>
 
-            <Text style={styles.label}>Name</Text>
-            <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor={colors.textMuted} />
-
-            <Text style={styles.label}>Age</Text>
-            <TextInput style={styles.input} value={age} onChangeText={setAge} placeholder="25" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
-
-            <Text style={styles.label}>Height {units === 'imperial' ? '(ft / in)' : '(cm)'}</Text>
-            {units === 'imperial' ? (
-              <View style={styles.row}>
-                <TextInput style={[styles.input, { flex: 1, marginRight: SPACING.sm }]} value={heightFt} onChangeText={handleHeightFtChange} placeholder="5" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
-                <TextInput style={[styles.input, { flex: 1 }]} value={heightIn} onChangeText={handleHeightInChange} placeholder="7" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+          {/* Each step is sized to fit, so nothing moves. It only scrolls when
+              it can't fit: the keyboard is open, or the phone's text is set
+              very large. */}
+          <ScrollView
+            key={step}
+            style={{ flex: 1 }}
+            contentContainerStyle={styles.content}
+            bounces={false}
+            overScrollMode="never"
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {step === 0 && (
+              <View style={styles.welcome}>
+                <Image source={require('../../assets/splash-icon.png')} style={styles.welcomeLogo} accessible={false} />
+                <Text style={styles.welcomeTitle}>{firstName ? `Welcome, ${firstName}!` : 'Welcome to Gymnix!'}</Text>
+                <Text style={styles.welcomeBody}>
+                  We're glad you're here. Let's set up Gymnix for you. It takes less than a minute.
+                </Text>
               </View>
-            ) : (
-              <TextInput style={styles.input} value={heightCmDisplay} onChangeText={handleHeightCmChange} placeholder="175" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
             )}
 
-            <Text style={styles.label}>Weight ({units === 'imperial' ? 'lbs' : 'kg'})</Text>
-            <TextInput style={styles.input} value={weightDisplay} onChangeText={handleWeightChange} placeholder={units === 'imperial' ? '154' : '70'} placeholderTextColor={colors.textMuted} keyboardType="numeric" />
-          </View>
-        )}
+            {step === 1 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.title}>About you</Text>
+                <Text style={styles.subtitle}>This helps us suggest calorie goals. You can change it anytime.</Text>
 
-        {step === 2 && (
-          <View style={styles.stepBlock}>
-            <Text style={styles.title}>What's your goal?</Text>
-            <Text style={styles.subtitle}>Pick one or write your own.</Text>
+                <View style={styles.unitsRow}>
+                  <TouchableOpacity
+                    style={[styles.unitButton, units === 'metric' && styles.unitButtonActive]}
+                    onPress={() => handleUnitsChange('metric')}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.unitButtonText, units === 'metric' && styles.unitButtonTextActive]}>Metric</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.unitButton, units === 'imperial' && styles.unitButtonActive]}
+                    onPress={() => handleUnitsChange('imperial')}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.unitButtonText, units === 'imperial' && styles.unitButtonTextActive]}>Imperial</Text>
+                  </TouchableOpacity>
+                </View>
 
-            <View style={styles.chipRow}>
-              {GOAL_SUGGESTIONS.map(g => (
-                <TouchableOpacity
-                  key={g}
-                  style={[styles.chip, goal === g && styles.chipActive]}
-                  onPress={() => setGoal(g)}
-                  activeOpacity={0.7}
-                >
-                  <Text style={[styles.chipText, goal === g && styles.chipTextActive]}>{g}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+                <Text style={styles.label}>Name</Text>
+                <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Your name" placeholderTextColor={colors.textMuted} />
 
-            <Text style={styles.label}>Goal</Text>
-            <TextInput style={styles.input} value={goal} onChangeText={setGoal} placeholder="e.g. Build muscle" placeholderTextColor={colors.textMuted} />
-          </View>
-        )}
-
-        {step === 3 && (
-          <View style={styles.stepBlock}>
-            <Text style={styles.title}>Quick tour</Text>
-            <Text style={styles.subtitle}>Here's what you can do.</Text>
-
-            <View style={styles.tourCard}>
-              {TOUR_ITEMS.map((t, i) => (
-                <View key={t.title}>
-                  {i > 0 && <View style={styles.tourDivider} />}
-                  <View style={styles.tourRow}>
-                    <View style={[styles.tourIcon, { borderColor: t.color }]}>
-                      <GymnixIcon name={t.icon} size={20} color={t.color} />
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.tourTitle}>{t.title}</Text>
-                      <Text style={styles.tourBody}>{t.body}</Text>
-                    </View>
+                <View style={[styles.row, { gap: SPACING.md }]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>Age</Text>
+                    <TextInput style={styles.input} value={age} onChangeText={setAge} placeholder="25" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>Weight ({units === 'imperial' ? 'lbs' : 'kg'})</Text>
+                    <TextInput style={styles.input} value={weightDisplay} onChangeText={handleWeightChange} placeholder={units === 'imperial' ? '154' : '70'} placeholderTextColor={colors.textMuted} keyboardType="numeric" />
                   </View>
                 </View>
-              ))}
-            </View>
-          </View>
-        )}
 
-        <View style={styles.navRow}>
-          {step > 0 ? (
-            <TouchableOpacity onPress={back} style={styles.backButton} activeOpacity={0.7} disabled={saving}>
-              <Ionicons name="chevron-back" size={18} color={colors.primary} />
-              <Text style={styles.backButtonText}>Back</Text>
+                <Text style={styles.label}>Height {units === 'imperial' ? '(ft / in)' : '(cm)'}</Text>
+                {units === 'imperial' ? (
+                  <View style={styles.row}>
+                    <TextInput style={[styles.input, { flex: 1, marginRight: SPACING.sm }]} value={heightFt} onChangeText={handleHeightFtChange} placeholder="5" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+                    <TextInput style={[styles.input, { flex: 1 }]} value={heightIn} onChangeText={handleHeightInChange} placeholder="7" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+                  </View>
+                ) : (
+                  <TextInput style={styles.input} value={heightCmDisplay} onChangeText={handleHeightCmChange} placeholder="175" placeholderTextColor={colors.textMuted} keyboardType="numeric" />
+                )}
+
+              </View>
+            )}
+
+            {step === 2 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.title}>What's your goal?</Text>
+                <Text style={styles.subtitle}>Pick one, or write your own.</Text>
+
+                <View style={styles.chipRow}>
+                  {GOAL_SUGGESTIONS.map(g => (
+                    <TouchableOpacity
+                      key={g}
+                      style={[styles.chip, goal === g && styles.chipActive]}
+                      onPress={() => setGoal(g)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={[styles.chipText, goal === g && styles.chipTextActive]}>{g}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={styles.label}>Your goal</Text>
+                <TextInput style={styles.input} value={goal} onChangeText={setGoal} placeholder="e.g. Build muscle" placeholderTextColor={colors.textMuted} />
+              </View>
+            )}
+
+            {step === 3 && (
+              <View style={styles.stepBlock}>
+                <Text style={styles.title}>You're all set!</Text>
+                <Text style={styles.subtitle}>Here's what you can do in Gymnix.</Text>
+
+                <View style={styles.tourCard}>
+                  {TOUR_ITEMS.map((t, i) => (
+                    <View key={t.title}>
+                      {i > 0 && <View style={styles.tourDivider} />}
+                      <View style={styles.tourRow}>
+                        <View style={[styles.tourIcon, { borderColor: t.color }]}>
+                          <GymnixIcon name={t.icon} size={24} color={t.color} />
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.tourTitle}>{t.title}</Text>
+                          <Text style={styles.tourBody}>{t.body}</Text>
+                        </View>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
+          </ScrollView>
+
+          <View style={styles.navRow}>
+            {step > 0 ? (
+              <TouchableOpacity onPress={back} style={styles.backButton} activeOpacity={0.7} disabled={saving}>
+                <Ionicons name="chevron-back" size={20} color={colors.primary} />
+                <Text style={styles.backButtonText}>Back</Text>
+              </TouchableOpacity>
+            ) : null}
+
+            <TouchableOpacity style={[BUTTON.primary, styles.nextButton, step === 0 && { flex: 1 }]} onPress={next} activeOpacity={0.85} disabled={saving}>
+              <Text style={styles.nextButtonText}>
+                {saving ? 'Saving…' : isLastStep ? 'Start using Gymnix' : step === 0 ? "Let's go" : 'Next'}
+              </Text>
             </TouchableOpacity>
-          ) : <View />}
+          </View>
 
-          <TouchableOpacity style={[BUTTON.primary, styles.nextButton]} onPress={next} activeOpacity={0.85} disabled={saving}>
-            <Text style={styles.nextButtonText}>
-              {saving ? 'Saving…' : step === STEP_COUNT - 1 ? 'Get Started' : 'Next'}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
@@ -293,51 +326,63 @@ function makeStyles(theme: Theme) {
   const { colors, CARD, SHADOWS } = theme;
   return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bgPrimary },
-  content: { padding: SPACING.lg, paddingTop: SPACING.xxxl, paddingBottom: SPACING.xxxl, flexGrow: 1 },
+  content: { flexGrow: 1, paddingHorizontal: SPACING.xl, paddingBottom: SPACING.md },
 
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.xl },
-  dots: { flexDirection: 'row', gap: SPACING.xs },
+  topRow: {
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    height: 48, paddingHorizontal: SPACING.xl, marginBottom: SPACING.sm,
+  },
+  dots: { flexDirection: 'row', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: RADIUS.full, backgroundColor: colors.borderDefault },
-  dotActive: { backgroundColor: colors.primary, width: 20 },
-  skipText: { color: colors.textMuted, fontSize: FONT_SIZES.sm, fontWeight: FONT_WEIGHTS.bold },
+  dotActive: { backgroundColor: colors.primary, width: 24 },
+  skipText: { color: colors.textSecondary, fontSize: 17, fontWeight: FONT_WEIGHTS.semibold },
 
+  welcome: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingBottom: SPACING.xxl },
+  welcomeLogo: { width: 200, height: 200, resizeMode: 'contain', marginBottom: SPACING.xxl },
+  welcomeTitle: { fontSize: 34, fontWeight: FONT_WEIGHTS.black, color: colors.textPrimary, textAlign: 'center', marginBottom: SPACING.md },
+  welcomeBody: { fontSize: 18, lineHeight: 27, color: colors.textSecondary, textAlign: 'center', maxWidth: 320 },
+
+  // Read once, by someone new: larger than the app's usual type scale.
   stepBlock: { flex: 1 },
-  title: { fontSize: FONT_SIZES.xxl, fontWeight: FONT_WEIGHTS.black, color: colors.textPrimary, marginBottom: SPACING.sm },
-  subtitle: { fontSize: FONT_SIZES.sm, color: colors.textSecondary, marginBottom: SPACING.xl, lineHeight: 20 },
+  title: { fontSize: 30, fontWeight: FONT_WEIGHTS.black, color: colors.textPrimary, marginBottom: SPACING.sm },
+  subtitle: { fontSize: 17, color: colors.textSecondary, marginBottom: SPACING.lg, lineHeight: 24 },
 
-  unitsRow: { flexDirection: 'row', gap: SPACING.md, marginBottom: SPACING.lg },
-  unitButton: { flex: 1, ...CARD.default, alignItems: 'center', paddingVertical: SPACING.md },
+  unitsRow: { flexDirection: 'row', gap: SPACING.md, marginBottom: SPACING.xs },
+  unitButton: { flex: 1, ...CARD.default, alignItems: 'center', padding: SPACING.md },
   unitButtonActive: { borderColor: colors.primary, ...SHADOWS.purple },
-  unitButtonText: { fontSize: FONT_SIZES.sm, fontWeight: FONT_WEIGHTS.bold, color: colors.textMuted },
+  unitButtonText: { fontSize: 16, fontWeight: FONT_WEIGHTS.bold, color: colors.textSecondary },
   unitButtonTextActive: { color: colors.primary },
 
-  label: { fontSize: FONT_SIZES.sm, color: colors.textSecondary, letterSpacing: 1, marginBottom: SPACING.xs, marginTop: SPACING.md },
+  label: { fontSize: 15, fontWeight: FONT_WEIGHTS.semibold, color: colors.textSecondary, marginBottom: 6, marginTop: SPACING.md },
   input: {
     backgroundColor: colors.bgTertiary, borderColor: colors.borderDefault, borderWidth: 1,
-    borderRadius: RADIUS.sm, padding: SPACING.md, color: colors.textPrimary, fontSize: FONT_SIZES.md,
+    borderRadius: RADIUS.sm, padding: SPACING.md, color: colors.textPrimary, fontSize: 17,
   },
   row: { flexDirection: 'row' },
 
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm, marginBottom: SPACING.lg },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: SPACING.md },
   chip: {
-    paddingHorizontal: 14, paddingVertical: 9, borderRadius: RADIUS.full,
+    paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, borderRadius: RADIUS.full,
     backgroundColor: colors.bgTertiary, borderWidth: 1, borderColor: colors.borderDefault,
   },
   chipActive: { backgroundColor: colors.primary + '22', borderColor: colors.primary },
-  chipText: { fontSize: FONT_SIZES.sm, color: colors.textSecondary, fontWeight: FONT_WEIGHTS.medium },
+  chipText: { fontSize: 16, color: colors.textSecondary, fontWeight: FONT_WEIGHTS.medium },
   chipTextActive: { color: colors.primary, fontWeight: FONT_WEIGHTS.bold },
 
-  tourCard: { ...CARD.default, ...SHADOWS.purple, padding: SPACING.sm },
-  tourRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, paddingVertical: SPACING.sm, paddingHorizontal: SPACING.sm },
+  tourCard: { ...CARD.default, ...SHADOWS.purple, paddingVertical: SPACING.xs, paddingHorizontal: SPACING.lg },
+  tourRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.lg, paddingVertical: SPACING.md },
   tourDivider: { height: 1, backgroundColor: colors.borderDefault },
-  tourIcon: { width: 36, height: 36, borderRadius: RADIUS.full, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  tourTitle: { fontSize: FONT_SIZES.sm, fontWeight: FONT_WEIGHTS.bold, color: colors.textPrimary },
-  tourBody: { fontSize: FONT_SIZES.xs, color: colors.textMuted, marginTop: 2, lineHeight: 16 },
+  tourIcon: { width: 46, height: 46, borderRadius: RADIUS.full, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  tourTitle: { fontSize: 17, fontWeight: FONT_WEIGHTS.bold, color: colors.textPrimary },
+  tourBody: { fontSize: 15, color: colors.textSecondary, marginTop: 2, lineHeight: 20 },
 
-  navRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: SPACING.xl },
-  backButton: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: SPACING.sm },
-  backButtonText: { color: colors.primary, fontSize: FONT_SIZES.sm, fontWeight: FONT_WEIGHTS.bold },
-  nextButton: { paddingHorizontal: SPACING.xxxl, marginLeft: 'auto' },
-  nextButtonText: { color: colors.textInverse, fontWeight: FONT_WEIGHTS.black, fontSize: FONT_SIZES.md },
+  navRow: {
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    paddingHorizontal: SPACING.xl, paddingTop: SPACING.sm, paddingBottom: SPACING.md,
+  },
+  backButton: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: SPACING.md, paddingRight: SPACING.lg },
+  backButtonText: { color: colors.primary, fontSize: 17, fontWeight: FONT_WEIGHTS.bold },
+  nextButton: { paddingHorizontal: SPACING.xxl, paddingVertical: SPACING.lg, marginLeft: 'auto', alignItems: 'center' },
+  nextButtonText: { color: colors.textInverse, fontWeight: FONT_WEIGHTS.black, fontSize: 17 },
   });
 }
