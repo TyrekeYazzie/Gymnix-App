@@ -85,11 +85,25 @@ Use the name on your Apple Developer account (you enrolled as an Individual).
 - Required: the **6.9" iPhone** set, portrait, 1320 × 2868 or 1290 × 2796
   pixels. Apple scales these down for smaller iPhones. iPad isn't supported,
   so no iPad screenshots.
-- 3–10 images. Suggested order: Dashboard → logging a workout (with a PR) →
-  Progress charts → Calendar → Leaderboard → Weekly recap.
-- Take them on a 6.9" iPhone (Pro Max/Plus models) from the TestFlight
-  build, or ask me to frame screenshots from a smaller phone at that size.
-- Use a demo account with realistic data, not your real one.
+- 1–10 images. Take them on the iPhone 16 Pro Max (1320 × 2868) from the
+  TestFlight build, signed in to the demo account, never your own.
+- Refresh the sample data first: `supabase/seed/demo_account_sample_data.sql`
+  with `v_reset` set to `true`, run after about 1 pm.
+- Same look throughout: all light or all dark, battery charged, Focus on so
+  no notifications show.
+
+| # | Screen | How to get there | Caption |
+|---|---|---|---|
+| 1 | Dashboard | Dashboard tab, scrolled to the top | All your training in one place |
+| 2 | Log a workout | + button → Workout, with an exercise and 3 sets filled in | Log every set in seconds |
+| 3 | Strength chart | Profile → Progress → Strength | Watch your lifts go up |
+| 4 | Calories | Calories tab, scrolled to the top | Meals and macros made simple |
+| 5 | Calendar | Calendar tab, with today selected | See every day at a glance |
+| 6 | Weekly Recap | Profile → Weekly Recap | Know how your week went |
+| 7 | Your Rank | Dashboard → level card | Earn XP and rank up |
+
+Leave out the Leaderboard and Friends screens: they show real people's
+usernames and photos.
 
 ### Build
 Pick build **1.0.1 (3)** or newer.
