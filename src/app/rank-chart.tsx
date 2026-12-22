@@ -9,7 +9,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import GymnixIcon from '@/components/GymnixIcon';
 import { useProfile } from '@/context/ProfileContext';
 import { xpProgress } from '@/lib/xp';
-import { XP_MEAL, XP_WATER, XP_WEIGHT } from '@/lib/xp';
+import { XP_DAILY_LIMITS, XP_MEAL, XP_WATER, XP_WEIGHT } from '@/lib/xp';
 import { getRanks, getRankIndex } from '@/constants/ranks';
 import RankMedallion from '@/components/RankMedallion';
 import { useTheme } from '@/context/ThemeContext';
@@ -22,11 +22,11 @@ const ITEM_WIDTH = 92;
 
 function getXpSources(colors: Colors) {
   return [
-    { icon: 'workouts' as const, label: 'Workouts', detail: '10 XP per set, plus up to +20 more for heavier sets', color: colors.primary },
-    { icon: 'cardio' as const, label: 'Cardio', detail: '15–75 XP based on session duration', color: colors.neonGreen },
-    { icon: 'water' as const, label: 'Water', detail: `${XP_WATER} XP per log`, color: colors.neonBlue },
-    { icon: 'calories' as const, label: 'Meals', detail: `${XP_MEAL} XP per log`, color: colors.neonYellow },
-    { icon: 'weight' as const, label: 'Weigh-ins', detail: `${XP_WEIGHT} XP per log`, color: colors.accent },
+    { icon: 'workouts' as const, label: 'Workouts', detail: `10 XP per set, plus up to 20 more for heavier sets. Up to ${XP_DAILY_LIMITS.workouts} a day`, color: colors.primary },
+    { icon: 'cardio' as const, label: 'Cardio', detail: `15–75 XP based on session duration. Up to ${XP_DAILY_LIMITS.cardio} a day`, color: colors.neonGreen },
+    { icon: 'water' as const, label: 'Water', detail: `${XP_WATER} XP per log. Up to ${XP_DAILY_LIMITS.water} a day`, color: colors.neonBlue },
+    { icon: 'calories' as const, label: 'Meals', detail: `${XP_MEAL} XP per log. Up to ${XP_DAILY_LIMITS.meals} a day`, color: colors.neonYellow },
+    { icon: 'weight' as const, label: 'Weigh-ins', detail: `${XP_WEIGHT} XP, once a day`, color: colors.accent },
   ];
 }
 
@@ -176,6 +176,7 @@ export default function RankChartScreen() {
           ))}
         </View>
         <Text style={styles.footnote}>
+          You can keep logging after a daily limit. Those logs still save, they just don't earn more XP.{'\n\n'}
           Levels take real, sustained effort — rank climbs with consistent logging over weeks and months, not a single big session.
         </Text>
 

@@ -31,3 +31,7 @@ export function xpProgress(rawXP: number) {
 export const XP_MEAL = 5;
 export const XP_WATER = 3;
 export const XP_WEIGHT = 8;
+
+// The most XP each kind of log can earn per day. Mirrors xp_daily_limit() in
+// supabase/migrations/20261221010000_daily_xp_limit.sql; keep them in sync.
+export const XP_DAILY_LIMITS = { workouts: 750, cardio: 150, meals: 30, water: 30, weight: 8 };
