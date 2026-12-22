@@ -111,7 +111,7 @@ meeting the rules (8+ characters, upper and lowercase, a number, a symbol).
 ```
 Gymnix is a personal fitness log: workouts, cardio, meals, water and body weight, with XP, streaks, achievements, leaderboards and friends.
 
-Demo account: the sign-in above has several days of sample data. You can also create a new account from the sign-up screen; email confirmation is not required.
+Demo account: the sign-in above has several days of sample data. You can also create a new account from the sign-up screen; it needs a real email address, because new accounts are confirmed through an emailed link.
 
 User-generated content (Guideline 1.2): the only content other users see is a username, an optional profile photo and one aggregate stat on the leaderboards, plus friend profiles after a request is accepted. There is no chat or free-text posting. On any leaderboard row, tap the ••• button to Report or Block that user. Blocked users are managed in Settings → Blocked Users. Reports are reviewed by the developer within 24 hours, and offending accounts are removed. By signing up, users agree to the Terms of Service, which have a zero-tolerance policy for objectionable content and abusive users.
 
