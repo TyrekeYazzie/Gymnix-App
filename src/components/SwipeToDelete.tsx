@@ -20,7 +20,7 @@ interface Props {
   label: string;
   /** Outer spacing and shadow. A margin on the row itself would show red below it. */
   style?: StyleProp<ViewStyle>;
-  /** The row's corner radius, so the red button is cut to the same shape. */
+  /** The row's corner radius, so the red button follows the same shape. */
   radius?: number;
   /** For see-through rows: the color behind them, so red doesn't show through mid-swipe. */
   background?: string;
@@ -59,6 +59,9 @@ export default function SwipeToDelete({ children, onDelete, label, style, radius
             accessibilityRole="button"
             accessibilityLabel={label}
           >
+            {/* Red carries on under the row, filling the gaps its rounded
+                corners leave. Absolute, so it doesn't widen the swipe. */}
+            {radius > 0 && <View style={[styles.underRow, { left: -radius, width: radius }]} />}
             <Ionicons name="trash-outline" size={18} color="#ffffff" />
             <Text style={styles.actionText} numberOfLines={1}>Delete</Text>
           </TouchableOpacity>
@@ -76,5 +79,6 @@ const styles = StyleSheet.create({
     width: 96, flexDirection: 'row', gap: 6,
     alignItems: 'center', justifyContent: 'center', backgroundColor: DELETE_RED,
   },
+  underRow: { position: 'absolute', top: 0, bottom: 0, backgroundColor: DELETE_RED },
   actionText: { color: '#ffffff', fontSize: FONT_SIZES.xs, fontWeight: FONT_WEIGHTS.bold },
 });
