@@ -10,6 +10,11 @@
 -- find-and-replace that address everywhere in this file. Then paste the
 -- whole file into Supabase → SQL Editor → Run. It stops without changing anything
 -- if the email has no account or the account already has logs.
+--
+-- To refresh old sample data (for new screenshots or another App Review), set
+-- v_reset to true. It first permanently deletes that one account's logs and
+-- templates, then fills it again up to today. Run it after about 1 pm so
+-- today already has meals and water.
 
 create or replace function pg_temp.demo_ts(p_day date, p_tz text, p_hhmm text)
 returns timestamptz language sql immutable as $$
@@ -19,6 +24,7 @@ $$;
 do $$
 declare
   v_email text := 'gymnixsupport+demo@gmail.com';  -- ← the demo account's email
+  v_reset boolean := false;  -- true = delete this account's logs and templates first
   v_uid   uuid;
   v_tz    text;
   v_today date;
@@ -26,6 +32,15 @@ begin
   select id into v_uid from auth.users where lower(email) = lower(v_email);
   if v_uid is null then
     raise exception 'No Gymnix account uses %. Check v_email at the top of the script.', v_email;
+  end if;
+
+  if v_reset then
+    delete from public.workouts          where user_id = v_uid;
+    delete from public.cardio_logs       where user_id = v_uid;
+    delete from public.calorie_logs      where user_id = v_uid;
+    delete from public.water_logs        where user_id = v_uid;
+    delete from public.weight_logs       where user_id = v_uid;
+    delete from public.workout_templates where user_id = v_uid;
   end if;
 
   if exists (select 1 from public.workouts     where user_id = v_uid)
