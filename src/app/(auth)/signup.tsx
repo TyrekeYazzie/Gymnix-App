@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { Theme } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { EMAIL_CONFIRMED_URL, PRIVACY_URL, TERMS_URL } from '@/constants/links';
+import PasswordInput from '@/components/PasswordInput';
 import ResendConfirmation from '@/components/ResendConfirmation';
 import { validateName, validateEmail, validatePassword, sanitizeInput } from '@/utils/validation';
 
@@ -142,13 +143,12 @@ export default function Signup() {
           autoCapitalize="none"
           keyboardType="email-address"
         />
-        <TextInput
+        <PasswordInput
           style={styles.input}
           placeholder="Password"
           placeholderTextColor={colors.textMuted}
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
         />
         <Text style={styles.hint}>
           8+ characters, with upper and lowercase letters, a number, and a symbol

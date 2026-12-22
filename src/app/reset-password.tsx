@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity,
+  View, Text, TouchableOpacity,
   StyleSheet, ActivityIndicator, ScrollView, Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { signOut } from '@/lib/auth';
+import PasswordInput from '@/components/PasswordInput';
 import { validatePassword } from '@/utils/validation';
 import { FONT_SIZES, FONT_WEIGHTS, RADIUS, Theme } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
@@ -115,13 +116,12 @@ export default function ResetPassword() {
 
         {formError ? <Text style={styles.error}>{formError}</Text> : null}
 
-        <TextInput
+        <PasswordInput
           style={INPUT.default}
           placeholder="New password"
           placeholderTextColor={colors.textMuted}
           value={password}
           onChangeText={(text) => { setPassword(text); setFormError(''); }}
-          secureTextEntry
           editable={!saving}
         />
         <Text style={styles.hint}>

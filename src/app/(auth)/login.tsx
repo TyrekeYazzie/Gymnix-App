@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FONT_SIZES, FONT_WEIGHTS, SPACING, RADIUS, Theme } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
+import PasswordInput from '@/components/PasswordInput';
 import ResendConfirmation from '@/components/ResendConfirmation';
 import { recordFailedAttempt, isLockedOut, getRemainingLockoutTime, resetAttempts } from '@/utils/rateLimiter';
 
@@ -111,13 +112,12 @@ export default function Login() {
           editable={!loading}
         />
 
-        <TextInput
+        <PasswordInput
           style={[INPUT.default, { borderColor: colors.borderDefault, marginBottom: SPACING.lg }]}
           placeholder="Enter your password"
           placeholderTextColor={colors.textMuted}
           value={password}
           onChangeText={(text) => { setPassword(text); setError(''); }}
-          secureTextEntry
           editable={!loading}
         />
 
