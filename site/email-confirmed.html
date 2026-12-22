@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sign-in details can be in this page's URL: never send it to another site. -->
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Email confirmation · Gymnix</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #ffffff; --fg: #1a1a1a; --muted: #5c5c5c; --btn: #0a7d3c; --btn-fg: #ffffff; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0a; --fg: #ededed; --muted: #a3a3a3; --btn: #39ff88; --btn-fg: #0a0a0a; } }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 420px; margin: 0 auto; padding: 64px 16px; text-align: center; }
+    h1 { font-size: 1.5rem; }
+    p { color: var(--muted); }
+    .btn { display: inline-block; margin: 16px 0; padding: 14px 28px; border-radius: 12px; background: var(--btn); color: var(--btn-fg); font-weight: 600; text-decoration: none; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="ok">
+      <h1>Email confirmed</h1>
+      <p>You're all set. Open Gymnix and log in.</p>
+    </div>
+    <div id="bad" hidden>
+      <h1>This link didn't work</h1>
+      <p>It may have expired or already been used. Try logging in: if your email still needs confirming, the app can send you a new link.</p>
+    </div>
+    <a class="btn" href="gymnix://login">Open Gymnix</a>
+    <p>If nothing opens, open Gymnix on your phone and log in there.</p>
+  </main>
+  <script>
+    // Supabase has already confirmed the email by the time it sends people
+    // here, so this page only reports the result. Nothing from the URL is
+    // passed on. After success it's cleared, so sign-in details aren't left in
+    // the address bar; an error stays, so a refresh still shows it.
+    function failed(search, hash) {
+      return new URLSearchParams(search).has('error') ||
+             new URLSearchParams(hash.slice(1)).has('error');
+    }
+
+    if (failed(location.search, location.hash)) {
+      document.getElementById('ok').hidden = true;
+      document.getElementById('bad').hidden = false;
+    } else {
+      history.replaceState(null, '', location.pathname);
+    }
+  </script>
+</body>
+</html>
