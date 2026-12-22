@@ -12,7 +12,9 @@ import { onLogsChanged } from '@/lib/logEvents';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/context/ProfileContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useDeleteLog } from '@/hooks/useDeleteLog';
 import { useSwipeTabs } from '@/hooks/useSwipeTabs';
+import SwipeToDelete from '@/components/SwipeToDelete';
 import CaloriesLog from '@/components/logs/CaloriesLog';
 import { nutritionTargetsOrDefault } from '@/lib/nutrition';
 import { WEIGHT_GOAL_LABELS } from '@/constants/nutrition';
@@ -55,8 +57,9 @@ export default function Calories() {
   const { user } = useAuth();
   const { profile } = useProfile();
   const { theme } = useTheme();
-  const { colors } = theme;
+  const { colors, CARD } = theme;
   const styles = useMemo(() => makeStyles(theme), [theme]);
+  const confirmDelete = useDeleteLog();
   const refreshControl = usePullToRefresh(() => loadMeals());
   const tabBarInset = useTabBarInset();
   const MEAL_TYPES = useMemo(() => getMealTypes(colors), [colors]);
@@ -315,26 +318,36 @@ export default function Calories() {
           filteredMeals.map((meal) => {
             const type = getMealType(meal.meal_type);
             return (
-              <TouchableOpacity
+              <SwipeToDelete
                 key={meal.id}
-                style={styles.mealCard}
-                onPress={() => { setEditingMeal(meal); setModalVisible(true); }}
-                activeOpacity={0.7}
+                style={styles.mealRow}
+                radius={CARD.default.borderRadius}
+                label={`Delete ${meal.meal_name}`}
+                onDelete={() => confirmDelete({
+                  table: 'calorie_logs', id: meal.id,
+                  title: 'Delete Meal', message: `Remove "${meal.meal_name}" from your log?`,
+                }, loadMeals)}
               >
-                <View style={[styles.mealIcon, { borderColor: type?.color ?? colors.primary }]}>
-                  <GymnixIcon name={type?.icon ?? 'lunch'} size={20} color={type?.color ?? colors.primary} />
-                </View>
-                <View style={styles.mealLeft}>
-                  <Text style={styles.mealName}>{meal.meal_name}</Text>
-                  <Text style={styles.mealTime}>{formatTime(meal.created_at)}</Text>
-                </View>
-                <View style={styles.mealRight}>
-                  <Text style={styles.mealCalories}>
-                    {meal.calories.toLocaleString()}
-                  </Text>
-                  <Text style={styles.mealKcal}>kcal</Text>
-                </View>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.mealCard}
+                  onPress={() => { setEditingMeal(meal); setModalVisible(true); }}
+                  activeOpacity={0.7}
+                >
+                  <View style={[styles.mealIcon, { borderColor: type?.color ?? colors.primary }]}>
+                    <GymnixIcon name={type?.icon ?? 'lunch'} size={20} color={type?.color ?? colors.primary} />
+                  </View>
+                  <View style={styles.mealLeft}>
+                    <Text style={styles.mealName}>{meal.meal_name}</Text>
+                    <Text style={styles.mealTime}>{formatTime(meal.created_at)}</Text>
+                  </View>
+                  <View style={styles.mealRight}>
+                    <Text style={styles.mealCalories}>
+                      {meal.calories.toLocaleString()}
+                    </Text>
+                    <Text style={styles.mealKcal}>kcal</Text>
+                  </View>
+                </TouchableOpacity>
+              </SwipeToDelete>
             );
           })
         )}
@@ -591,13 +604,17 @@ function makeStyles(theme: Theme) {
     letterSpacing: 0.5,
     marginBottom: SPACING.md,
   },
+  mealRow: {
+    ...SHADOWS.subtle,
+    backgroundColor: colors.bgElevated,
+    borderRadius: CARD.default.borderRadius,
+    marginBottom: SPACING.sm,
+  },
   mealCard: {
     ...CARD.default,
-    ...SHADOWS.subtle,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
-    marginBottom: SPACING.sm,
   },
   mealIcon: {
     width: 42,

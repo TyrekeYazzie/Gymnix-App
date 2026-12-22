@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { CormorantGaramond_500Medium_Italic } from '@expo-google-fonts/cormorant-garamond';
 import { Cinzel_600SemiBold } from '@expo-google-fonts/cinzel';
 import { SPACING, RADIUS, FONT_SIZES, FONT_WEIGHTS } from '@/constants/theme';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ProfileProvider, useProfile } from '@/context/ProfileContext';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
@@ -163,11 +164,14 @@ function Layout() {
 function RootLayout() {
   return (
     <Sentry.ErrorBoundary fallback={({ resetError }) => <ErrorFallback resetError={resetError} />}>
-      <ProfileProvider>
-        <ThemeProvider>
-          <Layout />
-        </ThemeProvider>
-      </ProfileProvider>
+      {/* Needed by every swipeable row (SwipeToDelete). */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <ProfileProvider>
+          <ThemeProvider>
+            <Layout />
+          </ThemeProvider>
+        </ProfileProvider>
+      </GestureHandlerRootView>
     </Sentry.ErrorBoundary>
   );
 }

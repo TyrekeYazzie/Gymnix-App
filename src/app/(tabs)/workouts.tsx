@@ -12,7 +12,9 @@ import { onLogsChanged } from '@/lib/logEvents';
 import { containsPattern } from '@/lib/workouts';
 import { useAuth } from '@/hooks/useAuth';
 import { useTheme } from '@/context/ThemeContext';
+import { useDeleteLog } from '@/hooks/useDeleteLog';
 import { useSwipeTabs } from '@/hooks/useSwipeTabs';
+import SwipeToDelete from '@/components/SwipeToDelete';
 import WorkoutLog from '@/components/logs/WorkoutLog';
 import { getWorkoutCategories } from '@/constants/workoutCategories';
 import { Workout, TemplateExercise } from '@/types';
@@ -39,7 +41,8 @@ export default function Workouts() {
   const { startTemplateId } = useLocalSearchParams<{ startTemplateId?: string }>();
   const { user } = useAuth();
   const { theme } = useTheme();
-  const { colors } = theme;
+  const { colors, CARD } = theme;
+  const confirmDelete = useDeleteLog();
   const categories = useMemo(() => getWorkoutCategories(colors), [colors]);
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const refreshControl = usePullToRefresh(() => loadWorkouts());
@@ -337,28 +340,38 @@ export default function Workouts() {
           filteredWorkouts.map((workout, i) => {
             const cat = getCategory(workout.category);
             return (
-              <TouchableOpacity
+              <SwipeToDelete
                 key={workout.id ?? i}
-                style={styles.workoutCard}
-                onPress={() => { setActiveTemplate(null); setEditingWorkout(workout); setModalVisible(true); }}
-                activeOpacity={0.7}
+                style={styles.workoutRow}
+                radius={CARD.default.borderRadius}
+                label={`Delete ${workout.name}`}
+                onDelete={() => confirmDelete({
+                  table: 'workouts', id: workout.id, photoPath: workout.photo_path,
+                  title: 'Delete Workout', message: `Remove "${workout.name}" from your log?`,
+                }, () => handleDeleted(workout.id))}
               >
-                <View style={[styles.workoutIcon, { borderColor: cat?.color ?? colors.primary }]}>
-                  <CategoryIcon icon={cat?.icon ?? 'workouts'} size={18} color={cat?.color ?? colors.primary} />
-                </View>
-                <View style={styles.workoutLeft}>
-                  <Text style={styles.workoutName}>{workout.name}</Text>
-                  <Text style={styles.workoutMeta}>
-                    {workout.category} • {workout.duration}
-                  </Text>
-                </View>
-                <View style={styles.workoutRight}>
-                  <Text style={styles.workoutDate}>{formatDate(workout.created_at)}</Text>
-                  {workout.sets && workout.sets.length > 0 && (
-                    <Text style={styles.workoutCalories}>{workout.sets.length} sets</Text>
-                  )}
-                </View>
-              </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.workoutCard}
+                  onPress={() => { setActiveTemplate(null); setEditingWorkout(workout); setModalVisible(true); }}
+                  activeOpacity={0.7}
+                >
+                  <View style={[styles.workoutIcon, { borderColor: cat?.color ?? colors.primary }]}>
+                    <CategoryIcon icon={cat?.icon ?? 'workouts'} size={18} color={cat?.color ?? colors.primary} />
+                  </View>
+                  <View style={styles.workoutLeft}>
+                    <Text style={styles.workoutName}>{workout.name}</Text>
+                    <Text style={styles.workoutMeta}>
+                      {workout.category} • {workout.duration}
+                    </Text>
+                  </View>
+                  <View style={styles.workoutRight}>
+                    <Text style={styles.workoutDate}>{formatDate(workout.created_at)}</Text>
+                    {workout.sets && workout.sets.length > 0 && (
+                      <Text style={styles.workoutCalories}>{workout.sets.length} sets</Text>
+                    )}
+                  </View>
+                </TouchableOpacity>
+              </SwipeToDelete>
             );
           })
         )}
@@ -531,13 +544,17 @@ function makeStyles(theme: Theme) {
   },
 
   // Workout list
+  workoutRow: {
+    ...SHADOWS.subtle,
+    backgroundColor: colors.bgElevated,
+    borderRadius: CARD.default.borderRadius,
+    marginBottom: SPACING.sm,
+  },
   workoutCard: {
     ...CARD.default,
-    ...SHADOWS.subtle,
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.md,
-    marginBottom: SPACING.sm,
   },
   workoutIcon: {
     width: 42,

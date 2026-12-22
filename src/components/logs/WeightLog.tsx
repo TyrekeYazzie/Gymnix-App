@@ -4,12 +4,14 @@ import {
   StyleSheet, Modal, TextInput, Alert, Dimensions,
   KeyboardAvoidingView, Platform, Animated, PanResponder, Keyboard
 } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { supabase } from '@/lib/supabase';
 import { logDay, logTimestamp } from '@/utils/logDay';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/context/ProfileContext';
 import { checkAndUnlockAchievements } from '@/lib/achievements';
+import SwipeToDelete from '@/components/SwipeToDelete';
 import AchievementUnlockBanner from '@/components/AchievementUnlockBanner';
 import { UnlockedAchievement } from '@/types';
 import WeightRuler from '@/components/WeightRuler';
@@ -264,6 +266,8 @@ export default function WeightLog({ visible, onClose, onSaved, editEntry, logDat
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
+      {/* A Modal is outside the app's root view, so swiping needs its own. */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <Animated.View style={[styles.overlay, { opacity: overlayAnim }]}>
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={animateClose} />
       </Animated.View>
@@ -309,29 +313,36 @@ export default function WeightLog({ visible, onClose, onSaved, editEntry, logDat
 
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {lastEntry && (
-              <TouchableOpacity
-                style={[styles.lastEntry, editingEntry?.id === lastEntry.id && styles.lastEntryActive]}
-                onPress={() => startEditingEntry(lastEntry)}
-                activeOpacity={0.7}
+              <SwipeToDelete
+                style={{ marginBottom: SPACING.lg }}
+                radius={RADIUS.md}
+                label="Delete last logged weight entry"
+                onDelete={() => handleDeleteEntry(lastEntry)}
               >
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.lastLabel}>Last logged — tap to edit</Text>
-                  <Text style={styles.lastValue}>
-                    {toDisplay(lastEntry.weight_kg).toFixed(1)} {displayUnit} — {formatDate(lastEntry.created_at)}
-                  </Text>
-                </View>
                 <TouchableOpacity
-                  onPress={() => handleDeleteEntry(lastEntry)}
-                  disabled={deletingId === lastEntry.id}
-                  style={styles.historyDeleteBtn}
+                  style={[styles.lastEntry, editingEntry?.id === lastEntry.id && styles.lastEntryActive]}
+                  onPress={() => startEditingEntry(lastEntry)}
                   activeOpacity={0.7}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Delete last logged weight entry"
                 >
-                  <Ionicons name="trash-outline" size={16} color={colors.accent} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.lastLabel}>Last logged — tap to edit</Text>
+                    <Text style={styles.lastValue}>
+                      {toDisplay(lastEntry.weight_kg).toFixed(1)} {displayUnit} — {formatDate(lastEntry.created_at)}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => handleDeleteEntry(lastEntry)}
+                    disabled={deletingId === lastEntry.id}
+                    style={styles.historyDeleteBtn}
+                    activeOpacity={0.7}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Delete last logged weight entry"
+                  >
+                    <Ionicons name="trash-outline" size={16} color={colors.accent} />
+                  </TouchableOpacity>
                 </TouchableOpacity>
-              </TouchableOpacity>
+              </SwipeToDelete>
             )}
 
             <View style={styles.weightDisplay}>
@@ -361,28 +372,34 @@ export default function WeightLog({ visible, onClose, onSaved, editEntry, logDat
               <View style={{ marginBottom: SPACING.lg }}>
                 <Text style={styles.label}>Recent entries — tap to edit</Text>
                 {recentEntries.slice(1).map((entry, i) => (
-                  <TouchableOpacity
+                  <SwipeToDelete
                     key={entry.id ?? i}
-                    style={[styles.historyRow, editingEntry?.id === entry.id && styles.historyRowActive]}
-                    onPress={() => startEditingEntry(entry)}
-                    activeOpacity={0.7}
+                    background={colors.bgSecondary}
+                    label={`Delete ${toDisplay(entry.weight_kg).toFixed(1)} ${displayUnit} weight entry`}
+                    onDelete={() => handleDeleteEntry(entry)}
                   >
-                    <Text style={styles.historyAmount}>{toDisplay(entry.weight_kg).toFixed(1)} {displayUnit}</Text>
-                    <View style={styles.historyRightGroup}>
-                      <Text style={styles.historyTime}>{formatDate(entry.created_at)}</Text>
-                      <TouchableOpacity
-                        onPress={() => handleDeleteEntry(entry)}
-                        disabled={deletingId === entry.id}
-                        style={styles.historyDeleteBtn}
-                        activeOpacity={0.7}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Delete ${toDisplay(entry.weight_kg).toFixed(1)} ${displayUnit} weight entry`}
-                      >
-                        <Ionicons name="trash-outline" size={16} color={colors.accent} />
-                      </TouchableOpacity>
-                    </View>
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.historyRow, editingEntry?.id === entry.id && styles.historyRowActive]}
+                      onPress={() => startEditingEntry(entry)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={styles.historyAmount}>{toDisplay(entry.weight_kg).toFixed(1)} {displayUnit}</Text>
+                      <View style={styles.historyRightGroup}>
+                        <Text style={styles.historyTime}>{formatDate(entry.created_at)}</Text>
+                        <TouchableOpacity
+                          onPress={() => handleDeleteEntry(entry)}
+                          disabled={deletingId === entry.id}
+                          style={styles.historyDeleteBtn}
+                          activeOpacity={0.7}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Delete ${toDisplay(entry.weight_kg).toFixed(1)} ${displayUnit} weight entry`}
+                        >
+                          <Ionicons name="trash-outline" size={16} color={colors.accent} />
+                        </TouchableOpacity>
+                      </View>
+                    </TouchableOpacity>
+                  </SwipeToDelete>
                 ))}
               </View>
             )}
@@ -413,6 +430,7 @@ export default function WeightLog({ visible, onClose, onSaved, editEntry, logDat
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
@@ -436,7 +454,7 @@ function makeStyles(theme: Theme) {
   cancelEditLink: { fontSize: FONT_SIZES.xs, color: colors.primary, fontWeight: FONT_WEIGHTS.bold },
   lastEntry: {
     backgroundColor: colors.bgTertiary, borderRadius: RADIUS.md, padding: SPACING.md,
-    marginBottom: SPACING.lg, borderWidth: 1, borderColor: colors.borderDefault,
+    borderWidth: 1, borderColor: colors.borderDefault,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   lastEntryActive: { borderColor: colors.accent },

@@ -10,9 +10,11 @@ import { emitLogsChanged, onLogsChanged } from '@/lib/logEvents';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/context/ProfileContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useDeleteLog } from '@/hooks/useDeleteLog';
 import { useSwipeTabs } from '@/hooks/useSwipeTabs';
 import { getWorkoutCategories } from '@/constants/workoutCategories';
 import CardioLog, { getCardioTypes } from '@/components/logs/CardioLog';
+import SwipeToDelete from '@/components/SwipeToDelete';
 import WorkoutLog from '@/components/logs/WorkoutLog';
 import CaloriesLog from '@/components/logs/CaloriesLog';
 import WaterLog from '@/components/logs/WaterLog';
@@ -81,6 +83,7 @@ export default function CalendarScreen() {
   const LOG_TYPE_COLORS = useMemo(() => getLogTypeColors(colors), [colors]);
   const CARDIO_TYPES = useMemo(() => getCardioTypes(colors), [colors]);
   const swipeHandlers = useSwipeTabs();
+  const confirmDelete = useDeleteLog();
 
   const [monthDate, setMonthDate] = useState(() => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d; });
   const [selected, setSelected] = useState(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; });
@@ -343,22 +346,31 @@ export default function CalendarScreen() {
                 {dayWorkouts.map((w) => {
                   const cat = w.category ? getWorkoutCat(w.category) : null;
                   return (
-                    <TouchableOpacity
+                    <SwipeToDelete
                       key={w.id}
-                      style={styles.detailRow}
-                      onPress={() => setEditing({ type: 'workout', entry: w })}
-                      activeOpacity={0.6}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Edit ${w.name}`}
+                      background={CARD.default.backgroundColor}
+                      label={`Delete ${w.name}`}
+                      onDelete={() => confirmDelete({
+                        table: 'workouts', id: w.id, photoPath: w.photo_path,
+                        title: 'Delete Workout', message: `Remove "${w.name}" from your log?`,
+                      }, emitLogsChanged)}
                     >
-                      <Text style={styles.detailRowText}>
-                        <CategoryIcon icon={cat?.icon ?? 'workouts'} size={13} color={cat?.color ?? colors.primary} /> {w.name}
-                      </Text>
-                      <View style={styles.detailRowRight}>
-                        <Text style={styles.detailRowMeta}>{w.sets?.length ?? 0} sets</Text>
-                        <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
-                      </View>
-                    </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.detailRow}
+                        onPress={() => setEditing({ type: 'workout', entry: w })}
+                        activeOpacity={0.6}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Edit ${w.name}`}
+                      >
+                        <Text style={styles.detailRowText}>
+                          <CategoryIcon icon={cat?.icon ?? 'workouts'} size={13} color={cat?.color ?? colors.primary} /> {w.name}
+                        </Text>
+                        <View style={styles.detailRowRight}>
+                          <Text style={styles.detailRowMeta}>{w.sets?.length ?? 0} sets</Text>
+                          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+                        </View>
+                      </TouchableOpacity>
+                    </SwipeToDelete>
                   );
                 })}
               </View>
@@ -373,23 +385,32 @@ export default function CalendarScreen() {
                 {dayCardio.map((c) => {
                   const t = getCardioType(c.type);
                   return (
-                    <TouchableOpacity
+                    <SwipeToDelete
                       key={c.id}
-                      style={styles.detailRow}
-                      onPress={() => setEditing({ type: 'cardio', entry: c })}
-                      activeOpacity={0.6}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Edit ${c.type} session`}
+                      background={CARD.default.backgroundColor}
+                      label={`Delete ${c.type} session`}
+                      onDelete={() => confirmDelete({
+                        table: 'cardio_logs', id: c.id,
+                        title: 'Delete Cardio', message: `Remove this ${c.type} session from your log?`,
+                      }, emitLogsChanged)}
                     >
-                      <View style={styles.detailRowLabel}>
-                        <GymnixIcon name={t?.icon ?? 'cardio'} size={14} color={t?.color ?? colors.neonGreen} />
-                        <Text style={styles.detailRowText}>{c.type}</Text>
-                      </View>
-                      <View style={styles.detailRowRight}>
-                        <Text style={styles.detailRowMeta}>{c.duration ?? ''}</Text>
-                        <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
-                      </View>
-                    </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.detailRow}
+                        onPress={() => setEditing({ type: 'cardio', entry: c })}
+                        activeOpacity={0.6}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Edit ${c.type} session`}
+                      >
+                        <View style={styles.detailRowLabel}>
+                          <GymnixIcon name={t?.icon ?? 'cardio'} size={14} color={t?.color ?? colors.neonGreen} />
+                          <Text style={styles.detailRowText}>{c.type}</Text>
+                        </View>
+                        <View style={styles.detailRowRight}>
+                          <Text style={styles.detailRowMeta}>{c.duration ?? ''}</Text>
+                          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+                        </View>
+                      </TouchableOpacity>
+                    </SwipeToDelete>
                   );
                 })}
               </View>
@@ -402,20 +423,29 @@ export default function CalendarScreen() {
                   <Text style={styles.detailTitle}>Meals · {totalCalories} kcal</Text>
                 </View>
                 {dayMeals.map((m) => (
-                  <TouchableOpacity
+                  <SwipeToDelete
                     key={m.id}
-                    style={styles.detailRow}
-                    onPress={() => setEditing({ type: 'meal', entry: m })}
-                    activeOpacity={0.6}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Edit ${m.meal_name}`}
+                    background={CARD.default.backgroundColor}
+                    label={`Delete ${m.meal_name}`}
+                    onDelete={() => confirmDelete({
+                      table: 'calorie_logs', id: m.id,
+                      title: 'Delete Meal', message: `Remove "${m.meal_name}" from your log?`,
+                    }, emitLogsChanged)}
                   >
-                    <Text style={styles.detailRowText}>{m.meal_name}</Text>
-                    <View style={styles.detailRowRight}>
-                      <Text style={styles.detailRowMeta}>{m.calories ?? 0} kcal</Text>
-                      <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
-                    </View>
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.detailRow}
+                      onPress={() => setEditing({ type: 'meal', entry: m })}
+                      activeOpacity={0.6}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Edit ${m.meal_name}`}
+                    >
+                      <Text style={styles.detailRowText}>{m.meal_name}</Text>
+                      <View style={styles.detailRowRight}>
+                        <Text style={styles.detailRowMeta}>{m.calories ?? 0} kcal</Text>
+                        <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+                      </View>
+                    </TouchableOpacity>
+                  </SwipeToDelete>
                 ))}
               </View>
             )}
@@ -427,20 +457,29 @@ export default function CalendarScreen() {
                   <Text style={styles.detailTitle}>Water · {displayWater(totalWaterMl).toFixed(0)} {waterUnit}</Text>
                 </View>
                 {dayWater.map((w) => (
-                  <TouchableOpacity
+                  <SwipeToDelete
                     key={w.id}
-                    style={styles.detailRow}
-                    onPress={() => setEditing({ type: 'water', entry: w })}
-                    activeOpacity={0.6}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Edit ${displayWater(w.amount_ml).toFixed(0)} ${waterUnit} water entry`}
+                    background={CARD.default.backgroundColor}
+                    label={`Delete ${displayWater(w.amount_ml).toFixed(0)} ${waterUnit} water entry`}
+                    onDelete={() => confirmDelete({
+                      table: 'water_logs', id: w.id,
+                      title: 'Delete Entry', message: `Remove this ${displayWater(w.amount_ml).toFixed(0)} ${waterUnit} entry?`,
+                    }, emitLogsChanged)}
                   >
-                    <Text style={styles.detailRowText}>{displayWater(w.amount_ml).toFixed(0)} {waterUnit}</Text>
-                    <View style={styles.detailRowRight}>
-                      <Text style={styles.detailRowMeta}>{formatTime(w.created_at)}</Text>
-                      <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
-                    </View>
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.detailRow}
+                      onPress={() => setEditing({ type: 'water', entry: w })}
+                      activeOpacity={0.6}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Edit ${displayWater(w.amount_ml).toFixed(0)} ${waterUnit} water entry`}
+                    >
+                      <Text style={styles.detailRowText}>{displayWater(w.amount_ml).toFixed(0)} {waterUnit}</Text>
+                      <View style={styles.detailRowRight}>
+                        <Text style={styles.detailRowMeta}>{formatTime(w.created_at)}</Text>
+                        <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+                      </View>
+                    </TouchableOpacity>
+                  </SwipeToDelete>
                 ))}
               </View>
             )}
@@ -452,20 +491,29 @@ export default function CalendarScreen() {
                   <Text style={styles.detailTitle}>Weight</Text>
                 </View>
                 {dayWeights.map((w) => (
-                  <TouchableOpacity
+                  <SwipeToDelete
                     key={w.id}
-                    style={styles.detailRow}
-                    onPress={() => setEditing({ type: 'weight', entry: w })}
-                    activeOpacity={0.6}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Edit ${displayWeight(w.weight_kg).toFixed(1)} ${weightUnit} weigh-in`}
+                    background={CARD.default.backgroundColor}
+                    label={`Delete ${displayWeight(w.weight_kg).toFixed(1)} ${weightUnit} weigh-in`}
+                    onDelete={() => confirmDelete({
+                      table: 'weight_logs', id: w.id,
+                      title: 'Delete Entry', message: `Remove this ${displayWeight(w.weight_kg).toFixed(1)} ${weightUnit} weigh-in?`,
+                    }, emitLogsChanged)}
                   >
-                    <Text style={styles.detailRowText}>{displayWeight(w.weight_kg).toFixed(1)} {weightUnit}</Text>
-                    <View style={styles.detailRowRight}>
-                      <Text style={styles.detailRowMeta}>{formatTime(w.created_at)}</Text>
-                      <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
-                    </View>
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.detailRow}
+                      onPress={() => setEditing({ type: 'weight', entry: w })}
+                      activeOpacity={0.6}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Edit ${displayWeight(w.weight_kg).toFixed(1)} ${weightUnit} weigh-in`}
+                    >
+                      <Text style={styles.detailRowText}>{displayWeight(w.weight_kg).toFixed(1)} {weightUnit}</Text>
+                      <View style={styles.detailRowRight}>
+                        <Text style={styles.detailRowMeta}>{formatTime(w.created_at)}</Text>
+                        <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+                      </View>
+                    </TouchableOpacity>
+                  </SwipeToDelete>
                 ))}
               </View>
             )}

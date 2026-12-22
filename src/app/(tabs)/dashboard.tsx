@@ -5,6 +5,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import GymnixIcon from '@/components/GymnixIcon';
 import { GymnixIconName } from '@/constants/gymnixIcons';
+import { useDeleteLog } from '@/hooks/useDeleteLog';
 import { useSwipeTabs } from '@/hooks/useSwipeTabs';
 import Svg, { Circle } from 'react-native-svg';
 import { BlurView } from 'expo-blur';
@@ -16,10 +17,11 @@ import { xpProgress } from '@/lib/xp';
 import { getRank } from '@/constants/ranks';
 import { getMyLevelRank, MyLevelRank } from '@/lib/leaderboard';
 import { getMyWorkoutStreak } from '@/lib/streaks';
-import { onLogsChanged } from '@/lib/logEvents';
+import { emitLogsChanged, onLogsChanged } from '@/lib/logEvents';
 import ProgressPreviewCard from '@/components/ProgressPreviewCard';
 import DailyQuote from '@/components/DailyQuote';
 import RankMedallion from '@/components/RankMedallion';
+import SwipeToDelete from '@/components/SwipeToDelete';
 import WorkoutLog from '@/components/logs/WorkoutLog';
 import CardioLog from '@/components/logs/CardioLog';
 import WaterLog from '@/components/logs/WaterLog';
@@ -52,6 +54,7 @@ interface RecentWorkout {
   id: string;
   name: string;
   category: string;
+  photo_path: string | null;
   created_at: string;
 }
 
@@ -169,7 +172,7 @@ export default function DashboardScreen() {
 
     const { data: recent, error: recentError } = await supabase
       .from('workouts')
-      .select('id, name, category, created_at')
+      .select('id, name, category, photo_path, created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(8);
@@ -198,6 +201,7 @@ export default function DashboardScreen() {
   const heroDashOffset = HERO_CIRCUMFERENCE * (1 - calorieProgress / 100);
 
   const swipeHandlers = useSwipeTabs();
+  const confirmDelete = useDeleteLog();
 
   return (
     <SafeAreaView style={styles.container} edges={['top']} {...swipeHandlers}>
@@ -390,13 +394,25 @@ export default function DashboardScreen() {
           <View style={styles.recentWorkoutsBox}>
             <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false}>
               {recentWorkouts.map((workout) => (
-                <BlurView key={workout.id} intensity={25} tint={isDark ? 'dark' : 'light'} style={styles.workoutCard}>
-                  <View style={styles.workoutLeft}>
-                    <Text style={styles.workoutName}>{workout.name}</Text>
-                    <Text style={styles.workoutCategory}>{workout.category}</Text>
-                  </View>
-                  <Text style={styles.workoutDate}>{formatRelativeDate(workout.created_at)}</Text>
-                </BlurView>
+                <SwipeToDelete
+                  key={workout.id}
+                  style={{ marginBottom: SPACING.sm }}
+                  radius={RADIUS.md}
+                  background={colors.bgPrimary}
+                  label={`Delete ${workout.name}`}
+                  onDelete={() => confirmDelete({
+                    table: 'workouts', id: workout.id, photoPath: workout.photo_path,
+                    title: 'Delete Workout', message: `Remove "${workout.name}" from your log?`,
+                  }, emitLogsChanged)}
+                >
+                  <BlurView intensity={25} tint={isDark ? 'dark' : 'light'} style={styles.workoutCard}>
+                    <View style={styles.workoutLeft}>
+                      <Text style={styles.workoutName}>{workout.name}</Text>
+                      <Text style={styles.workoutCategory}>{workout.category}</Text>
+                    </View>
+                    <Text style={styles.workoutDate}>{formatRelativeDate(workout.created_at)}</Text>
+                  </BlurView>
+                </SwipeToDelete>
               ))}
             </ScrollView>
           </View>
@@ -692,7 +708,6 @@ function makeStyles(theme: Theme) {
       borderRadius: RADIUS.md,
       padding: SPACING.lg,
       overflow: 'hidden',
-      marginBottom: SPACING.sm,
     },
     workoutLeft: {
       flex: 1,

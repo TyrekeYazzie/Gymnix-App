@@ -5,6 +5,7 @@ import {
   KeyboardAvoidingView, Platform, Animated, PanResponder
 } from 'react-native';
 import Slider from '@react-native-community/slider';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import GymnixIcon from '@/components/GymnixIcon';
 import { GymnixIconName } from '@/constants/gymnixIcons';
@@ -13,6 +14,7 @@ import { logDay, logTimestamp } from '@/utils/logDay';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/context/ProfileContext';
 import { checkAndUnlockAchievements } from '@/lib/achievements';
+import SwipeToDelete from '@/components/SwipeToDelete';
 import AchievementUnlockBanner from '@/components/AchievementUnlockBanner';
 import { UnlockedAchievement } from '@/types';
 import { useTheme } from '@/context/ThemeContext';
@@ -298,6 +300,8 @@ export default function WaterLog({ visible, onClose, onSaved, editEntry, logDate
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
+      {/* A Modal is outside the app's root view, so swiping needs its own. */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <Animated.View style={[styles.overlay, { opacity: overlayAnim }]}>
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={animateClose} />
       </Animated.View>
@@ -405,28 +409,34 @@ export default function WaterLog({ visible, onClose, onSaved, editEntry, logDate
               <View style={{ marginBottom: SPACING.lg }}>
                 <Text style={[styles.label, { marginTop: SPACING.sm }]}>{day.label === 'Today' ? "Today's log" : `Log for ${day.label}`} — tap to edit</Text>
                 {todayEntries.slice(0, 5).map((entry) => (
-                  <TouchableOpacity
+                  <SwipeToDelete
                     key={entry.id}
-                    style={[styles.historyRow, editingEntry?.id === entry.id && styles.historyRowActive]}
-                    onPress={() => startEditingEntry(entry)}
-                    activeOpacity={0.7}
+                    background={colors.bgSecondary}
+                    label={`Delete ${formatDisplay(entry.amount_ml)} water entry`}
+                    onDelete={() => handleDeleteEntry(entry)}
                   >
-                    <Text style={styles.historyAmount}>{formatDisplay(entry.amount_ml)}</Text>
-                    <View style={styles.historyRightGroup}>
-                      <Text style={styles.historyTime}>{formatTime(entry.created_at)}</Text>
-                      <TouchableOpacity
-                        onPress={() => handleDeleteEntry(entry)}
-                        disabled={deletingId === entry.id}
-                        style={styles.historyDeleteBtn}
-                        activeOpacity={0.7}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Delete ${formatDisplay(entry.amount_ml)} water entry`}
-                      >
-                        <Ionicons name="trash-outline" size={16} color={colors.accent} />
-                      </TouchableOpacity>
-                    </View>
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.historyRow, editingEntry?.id === entry.id && styles.historyRowActive]}
+                      onPress={() => startEditingEntry(entry)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={styles.historyAmount}>{formatDisplay(entry.amount_ml)}</Text>
+                      <View style={styles.historyRightGroup}>
+                        <Text style={styles.historyTime}>{formatTime(entry.created_at)}</Text>
+                        <TouchableOpacity
+                          onPress={() => handleDeleteEntry(entry)}
+                          disabled={deletingId === entry.id}
+                          style={styles.historyDeleteBtn}
+                          activeOpacity={0.7}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Delete ${formatDisplay(entry.amount_ml)} water entry`}
+                        >
+                          <Ionicons name="trash-outline" size={16} color={colors.accent} />
+                        </TouchableOpacity>
+                      </View>
+                    </TouchableOpacity>
+                  </SwipeToDelete>
                 ))}
               </View>
             )}
@@ -447,6 +457,7 @@ export default function WaterLog({ visible, onClose, onSaved, editEntry, logDate
           </View>
         </Animated.View>
       </KeyboardAvoidingView>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
