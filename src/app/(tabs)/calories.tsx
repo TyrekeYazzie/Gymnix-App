@@ -322,6 +322,7 @@ export default function Calories() {
                 key={meal.id}
                 style={styles.mealRow}
                 radius={CARD.default.borderRadius}
+                background={CARD.default.backgroundColor}
                 label={`Delete ${meal.meal_name}`}
                 onDelete={() => confirmDelete({
                   table: 'calorie_logs', id: meal.id,

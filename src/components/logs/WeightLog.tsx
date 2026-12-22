@@ -316,6 +316,7 @@ export default function WeightLog({ visible, onClose, onSaved, editEntry, logDat
               <SwipeToDelete
                 style={{ marginBottom: SPACING.lg }}
                 radius={RADIUS.md}
+                background={colors.bgTertiary}
                 label="Delete last logged weight entry"
                 onDelete={() => handleDeleteEntry(lastEntry)}
               >

@@ -22,8 +22,8 @@ interface Props {
   style?: StyleProp<ViewStyle>;
   /** The row's corner radius, so the red button follows the same shape. */
   radius?: number;
-  /** For see-through rows: the color behind them, so red doesn't show through mid-swipe. */
-  background?: string;
+  /** Solid color behind the row (its own, or the surface it sits on). Rows fade while pressed, and red would show through. */
+  background: string;
 }
 
 /** Swipe a row left to reveal a red Delete button on its right. Inside a Modal, needs its own GestureHandlerRootView. */

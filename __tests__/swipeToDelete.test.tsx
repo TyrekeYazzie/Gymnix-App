@@ -37,7 +37,7 @@ beforeEach(() => jest.clearAllMocks());
 test('the red button asks to delete that row', () => {
   const onDelete = jest.fn();
   const r = render(
-    <SwipeToDelete label="Delete Bench" onDelete={onDelete}><Text>Bench</Text></SwipeToDelete>
+    <SwipeToDelete background="#fff" label="Delete Bench" onDelete={onDelete}><Text>Bench</Text></SwipeToDelete>
   );
   act(() => byLabel(r, 'Delete Bench').props.onPress());
   expect(onDelete).toHaveBeenCalledTimes(1);

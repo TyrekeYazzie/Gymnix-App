@@ -344,6 +344,7 @@ export default function Workouts() {
                 key={workout.id ?? i}
                 style={styles.workoutRow}
                 radius={CARD.default.borderRadius}
+                background={CARD.default.backgroundColor}
                 label={`Delete ${workout.name}`}
                 onDelete={() => confirmDelete({
                   table: 'workouts', id: workout.id, photoPath: workout.photo_path,
