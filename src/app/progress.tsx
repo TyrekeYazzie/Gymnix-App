@@ -164,7 +164,9 @@ export default function Progress() {
   const exercisePolyline = exercisePoints.map(p => `${p.x},${p.y}`).join(' ');
   const currentTop = exerciseValues[exerciseValues.length - 1];
   const startTop = exerciseValues[0];
-  const exerciseDelta = currentTop !== undefined && startTop !== undefined ? currentTop - startTop : null;
+  const exerciseDelta = currentTop !== undefined && startTop !== undefined
+    ? Math.round((currentTop - startTop) * 10) / 10 // 35.3 - 28.7 is 6.599999999999998 without this
+    : null;
   // PR = the point where a session's top-set weight first exceeds every
   // prior session's for this exact exercise — a running max walked in
   // chronological order, so only the session that actually set the record
