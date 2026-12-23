@@ -88,7 +88,8 @@ Use the name on your Apple Developer account (you enrolled as an Individual).
 - 1–10 images. Take them on the iPhone 16 Pro Max (1320 × 2868) from the
   TestFlight build, signed in to the demo account, never your own.
 - Refresh the sample data first: `supabase/seed/demo_account_sample_data.sql`
-  with `v_reset` set to `true`, run after about 1 pm.
+  with `v_reset` set to `true`, run after about 8 pm, so today has all
+  its meals.
 - Same look throughout: all light or all dark, battery charged, Focus on so
   no notifications show.
 
@@ -96,11 +97,14 @@ Use the name on your Apple Developer account (you enrolled as an Individual).
 |---|---|---|---|
 | 1 | Dashboard | Dashboard tab, scrolled to the top | All your training in one place |
 | 2 | Log a workout | + button → Workout, with an exercise and 3 sets filled in | Log every set in seconds |
-| 3 | Strength chart | Profile → Progress → Strength | Watch your lifts go up |
+| 3 | Weight chart | Profile → Progress → Weight | Watch your progress add up |
 | 4 | Calories | Calories tab, scrolled to the top | Meals and macros made simple |
 | 5 | Calendar | Calendar tab, with today selected | See every day at a glance |
-| 6 | Weekly Recap | Profile → Weekly Recap | Know how your week went |
+| 6 | Weekly Recap (left out: midweek it reads as mostly "down") | Profile → Weekly Recap | none |
 | 7 | Your Rank | Dashboard → level card | Earn XP and rank up |
+
+Build the captioned set with `python store/make_screenshots.py`, then upload
+the images in `store/screenshots/final/`.
 
 Leave out the Leaderboard and Friends screens: they show real people's
 usernames and photos.
