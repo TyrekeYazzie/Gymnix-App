@@ -20,7 +20,7 @@ are Apple's; every field here is under its limit.
 - Price: **Free** (USD 0)
 - Availability: all countries, or start with your own country only.
 
-## 3. Version page (1.0.1 → "iOS App" in the sidebar)
+## 3. Version page (1.0.2 → "iOS App" in the sidebar)
 
 ### Promotional text (170). Can be changed any time without review
 ```
@@ -110,7 +110,7 @@ Leave out the Leaderboard and Friends screens: they show real people's
 usernames and photos.
 
 ### Build
-Pick build **1.0.1 (3)** or newer.
+Pick the newest **1.0.2** build.
 
 ## 4. App Review Information (bottom of the version page)
 

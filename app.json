@@ -2,7 +2,7 @@
   "expo": {
     "name": "Gymnix",
     "slug": "fitnessapp",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "scheme": "gymnix",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
