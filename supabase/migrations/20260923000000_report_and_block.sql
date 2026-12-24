@@ -271,7 +271,8 @@ $$;
 --
 --   -- remove an offensive name/photo (the app deletes the old avatar file
 --   -- on the next upload; delete it in Storage > avatars too if needed)
---   update profiles set full_name = null, avatar_path = null where id = '<user id>';
+--   -- (the app makes them pick a new username the next time it opens)
+--   update profiles set username = null, full_name = null, avatar_path = null where id = '<user id>';
 --
 --   -- take someone off the leaderboards entirely
 --   insert into hidden_users (user_id, reason) values ('<user id>', 'repeat offender');
