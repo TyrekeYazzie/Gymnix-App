@@ -5,6 +5,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import * as WebBrowser from 'expo-web-browser';
+import { CALORIE_FORMULA_URL, CARDIO_CALORIES_URL } from '@/constants/links';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/context/ProfileContext';
@@ -257,6 +259,22 @@ export default function NutritionGoals() {
           </View>
         )}
 
+        <Text style={styles.hint}>
+          These are estimates for healthy adults, not medical advice. Talk to a doctor before changing your diet or
+          exercise, especially if you're under 18, pregnant, or have a health condition or a history of disordered eating.
+        </Text>
+        <Text style={styles.hint}>
+          Sources:{' '}
+          <Text style={styles.sourceLink} onPress={() => WebBrowser.openBrowserAsync(CALORIE_FORMULA_URL)} accessibilityRole="link">
+            Mifflin-St Jeor formula (1990)
+          </Text>
+          {' '}for daily calories and the{' '}
+          <Text style={styles.sourceLink} onPress={() => WebBrowser.openBrowserAsync(CARDIO_CALORIES_URL)} accessibilityRole="link">
+            Compendium of Physical Activities
+          </Text>
+          {' '}for cardio calories.
+        </Text>
+
         <TouchableOpacity
           style={[styles.saveButton, saved && styles.saveButtonSaved, saving && { opacity: 0.6 }]}
           onPress={handleSave}
@@ -324,6 +342,8 @@ function makeStyles(theme: Theme) {
     fontSize: FONT_SIZES.xs,
     lineHeight: 16,
   },
+
+  sourceLink: { color: colors.primary },
 
   sectionTitle: {
     fontSize: FONT_SIZES.xs,
