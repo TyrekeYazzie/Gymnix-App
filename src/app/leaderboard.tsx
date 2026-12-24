@@ -163,6 +163,8 @@ export default function LeaderboardScreen() {
     tab === 'strength' ? myStrengthRank :
     tab === 'cardio' ? myCardioRank : myStreakRank;
   const myRankInList = rows.some(r => r.user_id === user?.id);
+  // They haven't chosen to be on the public boards (Settings > Privacy).
+  const hidden = profile?.show_on_leaderboard === false;
   // In Friends view, a board with only you on it means you haven't added anyone yet.
   const noFriendsYet = scope === 'friends' && rows.every(r => r.user_id === user?.id);
 
@@ -265,7 +267,7 @@ export default function LeaderboardScreen() {
           </View>
         ) : rows.length === 0 ? (
           <View style={styles.card}>
-            <Text style={styles.emptyText}>No entries yet — be the first to log one.</Text>
+            <Text style={styles.emptyText}>No one's on this board yet.</Text>
           </View>
         ) : (
           <View style={styles.card}>
@@ -314,8 +316,21 @@ export default function LeaderboardScreen() {
           </TouchableOpacity>
         )}
 
+        {!loading && scope === 'everyone' && hidden && (
+          <TouchableOpacity style={styles.card} onPress={() => router.push('/settings')} activeOpacity={0.8}>
+            <View style={styles.row}>
+              <Ionicons name="eye-off-outline" size={20} color={colors.textMuted} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.name}>You're not on this board</Text>
+                <Text style={styles.value}>Only friends can see your progress. Change it in Settings.</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+            </View>
+          </TouchableOpacity>
+        )}
+
         {/* Pinned "your rank" card when you're outside the visible top 50 */}
-        {!loading && scope === 'everyone' && myRank && !myRankInList && (
+        {!loading && scope === 'everyone' && !hidden && myRank && !myRankInList && (
           <>
             <Text style={styles.sectionTitle}>Your rank</Text>
             <View style={[styles.card, { borderColor: activeTabDef.color }]}>

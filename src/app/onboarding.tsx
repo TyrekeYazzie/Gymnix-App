@@ -12,14 +12,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/context/ProfileContext';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/context/ThemeContext';
-import { validateName, sanitizeInput } from '@/utils/validation';
+import { validateAge, validateName, sanitizeInput } from '@/utils/validation';
 import { isNameFilterError, NAME_NOT_ALLOWED } from '@/lib/moderation';
 import {
   FONT_WEIGHTS,
   SPACING, RADIUS, Theme, Colors
 } from '@/constants/theme';
 
-const STEP_COUNT = 4;
+const STEP_COUNT = 5;
 
 const GOAL_SUGGESTIONS = ['Build muscle', 'Lose weight', 'Get stronger', 'Improve endurance', 'Stay healthy'];
 
@@ -28,7 +28,7 @@ function getTourItems(colors: Colors): { icon: GymnixIconName; title: string; bo
     { icon: 'workouts',    title: 'Log everything',        body: 'Workouts, cardio, meals, water and weight in one place.', color: colors.primary },
     { icon: 'xp',          title: 'Earn XP and rank up',    body: 'Every log earns XP. Stay consistent to climb the ranks.', color: colors.neonYellow },
     { icon: 'achievement', title: 'Unlock achievements',    body: 'Hit milestones and streaks to collect badges.', color: colors.neonOrange },
-    { icon: 'leaderboard', title: 'Compete on leaderboards', body: 'See how you stack up against friends and everyone else.', color: colors.neonGreen },
+    { icon: 'leaderboard', title: 'Compete on leaderboards', body: 'See how you stack up against your friends.', color: colors.neonGreen },
   ];
 }
 
@@ -48,6 +48,8 @@ export default function OnboardingScreen() {
   const [name, setName] = useState(profile?.full_name ?? '');
   const [age, setAge] = useState(profile?.age?.toString() ?? '');
   const [goal, setGoal] = useState(profile?.goal ?? '');
+  // Private unless they say otherwise, including when they skip setup.
+  const [showOnLeaderboard, setShowOnLeaderboard] = useState(profile?.show_on_leaderboard ?? false);
   const [units, setUnits] = useState<'metric' | 'imperial'>(profile?.units ?? 'metric');
 
   // Height/weight state duplicates the conversion logic in
@@ -104,10 +106,16 @@ export default function OnboardingScreen() {
     if (!isNaN(num)) setHeightCm(num);
   };
 
+  const ageOk = () => {
+    const check = validateAge(age);
+    if (!check.isValid) Alert.alert('Check your age', check.error!);
+    return check.isValid;
+  };
+
   const finish = async () => {
-    if (!user) return;
+    if (!user || !ageOk()) return;
     // Optional here (sign-up already set one), but if changed it must pass the
-    // same rule as sign-up, since names show on public leaderboards.
+    // same rule as sign-up, since friends can see it.
     const cleanName = sanitizeInput(name);
     if (cleanName) {
       const nameCheck = validateName(cleanName);
@@ -127,11 +135,13 @@ export default function OnboardingScreen() {
       .upsert({
         id: user.id,
         full_name: cleanName || profile?.full_name || null,
-        age: age && !isNaN(ageNum) && ageNum > 0 && ageNum <= 120 ? Math.round(ageNum) : null,
+        age: age.trim() ? Math.round(ageNum) : null,
         height_cm: sawBodyStats && heightCm > 0 ? Math.round(heightCm) : profile?.height_cm ?? null,
         weight_kg: enteredWeight ? weightKg : profile?.weight_kg ?? null,
         goal: goal.trim() || null,
         units,
+        // Left out until the column's migration has run, or the save would fail.
+        ...(profile && 'show_on_leaderboard' in profile ? { show_on_leaderboard: showOnLeaderboard } : {}),
         onboarding_completed_at: new Date().toISOString(),
       })
       .select()
@@ -151,6 +161,7 @@ export default function OnboardingScreen() {
 
   const next = () => {
     Keyboard.dismiss();
+    if (step === 1 && !ageOk()) return;
     if (step < STEP_COUNT - 1) setStep(step + 1);
     else finish();
   };
@@ -281,6 +292,45 @@ export default function OnboardingScreen() {
 
             {step === 3 && (
               <View style={styles.stepBlock}>
+                <Text style={styles.title}>Join the leaderboard?</Text>
+                <Text style={styles.subtitle}>
+                  Everyone on Gymnix can see the people on it. It's up to you, and you can change it anytime in Settings.
+                </Text>
+
+                <View style={styles.choices} accessibilityRole="radiogroup">
+                  {[
+                    { value: true,  title: 'Show me',     body: 'Others see your username, photo, level, session counts and streak.' },
+                    { value: false, title: 'Keep me off', body: 'Only friends you accept can see your progress.' },
+                  ].map(c => {
+                    const active = showOnLeaderboard === c.value;
+                    return (
+                      <TouchableOpacity
+                        key={c.title}
+                        style={[styles.choice, active && styles.unitButtonActive]}
+                        onPress={() => setShowOnLeaderboard(c.value)}
+                        activeOpacity={0.7}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: active }}
+                      >
+                        <Ionicons
+                          name={active ? 'radio-button-on' : 'radio-button-off'}
+                          size={24}
+                          color={active ? colors.primary : colors.textMuted}
+                        />
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.tourTitle}>{c.title}</Text>
+                          <Text style={styles.tourBody}>{c.body}</Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+                <Text style={styles.tourBody}>Your weight, meals, age and workout photos are never shown to other people.</Text>
+              </View>
+            )}
+
+            {step === 4 && (
+              <View style={styles.stepBlock}>
                 <Text style={styles.title}>You're all set!</Text>
                 <Text style={styles.subtitle}>Here's what you can do in Gymnix.</Text>
 
@@ -370,6 +420,9 @@ function makeStyles(theme: Theme) {
   chipActive: { backgroundColor: colors.primary + '22', borderColor: colors.primary },
   chipText: { fontSize: 16, color: colors.textSecondary, fontWeight: FONT_WEIGHTS.medium },
   chipTextActive: { color: colors.primary, fontWeight: FONT_WEIGHTS.bold },
+
+  choices: { gap: SPACING.md, marginBottom: SPACING.lg },
+  choice: { ...CARD.default, flexDirection: 'row', alignItems: 'center', gap: SPACING.md, padding: SPACING.lg },
 
   tourCard: { ...CARD.default, ...SHADOWS.purple, paddingVertical: SPACING.xs, paddingHorizontal: SPACING.lg },
   tourRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.lg, paddingVertical: SPACING.md },

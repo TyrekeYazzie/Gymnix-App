@@ -40,6 +40,7 @@ export interface Profile {
   weekly_routine: WeeklyRoutine;
   created_at: string;
   onboarding_completed_at: string | null;
+  show_on_leaderboard?: boolean;   // on the public boards; off until chosen. Absent until the 2026-12-24 migration
   time_zone?: string | null;       // device IANA zone, for streak days; absent until the 2026-10-04 migration
 }
 

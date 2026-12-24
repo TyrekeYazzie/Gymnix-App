@@ -349,7 +349,7 @@ export default function DashboardScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.leaderboardTitle}>Leaderboard</Text>
             <Text style={styles.leaderboardSubtitle}>
-              {myRank ? `You're #${myRank.rnk} by level` : 'See how you rank'}
+              {profile?.show_on_leaderboard === false ? 'Compete with your friends' : myRank ? `You're #${myRank.rnk} by level` : 'See how you rank'}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />

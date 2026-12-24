@@ -77,6 +77,7 @@ export default function Settings() {
   const [savingUnits, setSavingUnits] = useState(false);
   const [savingDarkMode, setSavingDarkMode] = useState(false);
   const [savingQuotes, setSavingQuotes] = useState(false);
+  const [savingLeaderboard, setSavingLeaderboard] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
 
   const isImperial = profile?.units === 'imperial';
@@ -121,6 +122,20 @@ export default function Settings() {
       .single();
     setSavingQuotes(false);
     if (error) { Alert.alert('Error', 'Could not update daily quotes'); return; }
+    if (data) setProfile(data);
+  };
+
+  const handleLeaderboardToggle = async (value: boolean) => {
+    if (!user || !profile) return;
+    setSavingLeaderboard(true);
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ show_on_leaderboard: value })
+      .eq('id', user.id)
+      .select()
+      .single();
+    setSavingLeaderboard(false);
+    if (error) { Alert.alert('Error', 'Could not update your leaderboard setting'); return; }
     if (data) setProfile(data);
   };
 
@@ -191,12 +206,31 @@ export default function Settings() {
               </View>
             }
           />
+        </View>
+
+        {/* Privacy */}
+        <Text style={styles.sectionTitle}>Privacy</Text>
+        <View style={styles.card}>
+          <SettingsRow
+            icon="podium-outline"
+            iconColor={colors.neonYellow}
+            label="Show me on the leaderboard"
+            subtext="Everyone can see your username, photo, level, session counts and streak. Friends can always see them."
+            control={
+              <Toggle
+                value={profile?.show_on_leaderboard ?? false}
+                onValueChange={handleLeaderboardToggle}
+                disabled={savingLeaderboard}
+                label="Show me on the leaderboard"
+              />
+            }
+          />
           <View style={styles.rowDivider} />
           <SettingsRow
             icon="ban-outline"
             iconColor={colors.textMuted}
             label="Blocked Users"
-            subtext="People you've blocked from the leaderboards"
+            subtext="People you've blocked"
             onPress={() => router.push('/blocked-users')}
           />
         </View>
