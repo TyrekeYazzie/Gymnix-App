@@ -42,13 +42,15 @@ We may suspend or terminate accounts that violate these Terms.
 
 ## Leaderboards and User Content
 
-Every account appears on the App's leaderboards and has a unique
-username that other users can search for to send a friend request. Your username and, if
-you add one, your profile photo are visible to other users there; your display name is
-shown only to friends you accept (see the Privacy Policy for exactly what's shown). Don't
+Every account has a unique username that other users can search for to send a
+friend request. You choose whether to also appear on the App's public
+leaderboards, and can change that any time in **Settings → Privacy**. Your
+username and, if you add one, your profile photo are visible to other users in
+both places; your display name is shown only to friends you accept (see the Privacy Policy for exactly what's shown). Don't
 use a username or photo you wouldn't want other users to see.
 
-Your username, display name and profile photo must not be offensive, sexually
+We automatically block many offensive words in usernames and display names,
+but no filter catches everything. Your username, display name and profile photo must not be offensive, sexually
 explicit, hateful, harassing, or impersonate someone else. **We have zero
 tolerance for objectionable content or abusive users.** We may remove a
 name or photo, hide an account from the leaderboards, or suspend an
