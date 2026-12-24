@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  StyleSheet, ActivityIndicator, Modal, Alert,
+  StyleSheet, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -20,7 +20,7 @@ import {
 import { LevelLeaderboardEntry, LogCountLeaderboardEntry, StreakLeaderboardEntry } from '@/types';
 import { useTheme } from '@/context/ThemeContext';
 import Avatar from '@/components/Avatar';
-import { REPORT_REASONS, ReportReason, reportUser, blockUser } from '@/lib/moderation';
+import UserActionSheet from '@/components/UserActionSheet';
 import { Relation, getMyFriends, sendFriendRequest, respondToFriendRequest, removeFriend, displayName } from '@/lib/friends';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import {
@@ -78,11 +78,6 @@ export default function LeaderboardScreen() {
 
   // Report/block sheet for another user's row (Guideline 1.2).
   const [actionRow, setActionRow] = useState<Row | null>(null);
-  const [actionStep, setActionStep] = useState<'menu' | 'report'>('menu');
-  const [actionBusy, setActionBusy] = useState(false);
-
-  const openActions = (row: Row) => { setActionRow(row); setActionStep('menu'); };
-  const closeActions = () => { if (!actionBusy) setActionRow(null); };
 
   // Blocks hide in both directions server-side; drop the row from every
   // cached tab now so it disappears without a refetch.
@@ -93,37 +88,14 @@ export default function LeaderboardScreen() {
     setStreakEntries(p => p.filter(r => r.user_id !== userId));
   };
 
-  const confirmBlock = (row: Row) => {
-    const name = displayName(row, 'this user');
-    Alert.alert(
-      `Block ${name}?`,
-      "You won't see each other on the leaderboards. You can unblock them in Settings.",
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Block',
-          style: 'destructive',
-          onPress: async () => {
-            setActionBusy(true);
-            const ok = await blockUser(row.user_id);
-            setActionBusy(false);
-            if (!ok) { Alert.alert('Error', 'Could not block this user. Please try again.'); return; }
-            setActionRow(null);
-            removeFromLists(row.user_id);
-          },
-        },
-      ]
-    );
-  };
-
-  const handleFriendAction = async (row: Row) => {
+  // Resolves false if it failed.
+  const handleFriendAction = async (row: Row): Promise<boolean> => {
     const relation = relations[row.user_id];
     if (relation === 'friends') {
       setActionRow(null);
       router.push({ pathname: '/friend-profile', params: { id: row.user_id } });
-      return;
+      return true;
     }
-    setActionBusy(true);
     // undefined = no relation anymore, null = the call failed
     let next: Relation | null | undefined;
     if (relation === 'outgoing') {
@@ -133,40 +105,21 @@ export default function LeaderboardScreen() {
     } else {
       next = await sendFriendRequest(row.user_id);
     }
-    setActionBusy(false);
-    if (next === null) { Alert.alert('Error', 'Something went wrong. Please try again.'); return; }
+    if (next === null) return false;
     setRelations(p => {
       const copy = { ...p };
       if (next) copy[row.user_id] = next; else delete copy[row.user_id];
       return copy;
     });
-    setActionRow(null);
+    return true;
   };
 
-  const friendActionLabel = (row: Row | null): { label: string; icon: keyof typeof Ionicons.glyphMap } => {
-    const relation = row ? relations[row.user_id] : undefined;
+  const friendActionLabel = (row: Row): { label: string; icon: keyof typeof Ionicons.glyphMap } => {
+    const relation = relations[row.user_id];
     if (relation === 'friends') return { label: 'View profile', icon: 'person-outline' };
     if (relation === 'outgoing') return { label: 'Cancel friend request', icon: 'close-circle-outline' };
     if (relation === 'incoming') return { label: 'Accept friend request', icon: 'checkmark-circle-outline' };
     return { label: 'Add friend', icon: 'person-add-outline' };
-  };
-
-  const submitReport = async (reason: ReportReason) => {
-    if (!actionRow) return;
-    const row = actionRow;
-    setActionBusy(true);
-    const ok = await reportUser(row.user_id, reason, { name: displayName(row, ''), avatarPath: row.avatar_path });
-    setActionBusy(false);
-    if (!ok) { Alert.alert('Error', 'Could not send your report. Please try again.'); return; }
-    setActionRow(null);
-    Alert.alert(
-      'Report sent',
-      "Thanks — we review reports within 24 hours. Do you also want to block this user?",
-      [
-        { text: 'Not now', style: 'cancel' },
-        { text: 'Block', style: 'destructive', onPress: () => confirmBlock(row) },
-      ]
-    );
   };
 
   const loadRelations = useCallback(async () => {
@@ -335,7 +288,7 @@ export default function LeaderboardScreen() {
                     <Text style={styles.value}>{renderValue(row)}</Text>
                     {!isMe && (
                       <TouchableOpacity
-                        onPress={() => openActions(row)}
+                        onPress={() => setActionRow(row)}
                         activeOpacity={0.7}
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                         accessibilityRole="button"
@@ -380,44 +333,12 @@ export default function LeaderboardScreen() {
 
       </ScrollView>
 
-      <Modal visible={!!actionRow} transparent animationType="fade" onRequestClose={closeActions}>
-        <TouchableOpacity style={styles.sheetOverlay} activeOpacity={1} onPress={closeActions}>
-          <TouchableOpacity activeOpacity={1} style={styles.sheet}>
-            <Text style={styles.sheetTitle} numberOfLines={1}>
-              {actionStep === 'menu' ? (actionRow ? displayName(actionRow) : 'Anonymous') : 'Why are you reporting?'}
-            </Text>
-            {actionStep === 'menu' ? (
-              <>
-                <TouchableOpacity style={styles.sheetOption} onPress={() => actionRow && handleFriendAction(actionRow)} activeOpacity={0.7} disabled={actionBusy}>
-                  <Ionicons name={friendActionLabel(actionRow).icon} size={18} color={colors.primary} />
-                  <Text style={[styles.sheetOptionText, { color: colors.primary }]}>{friendActionLabel(actionRow).label}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.sheetOption} onPress={() => setActionStep('report')} activeOpacity={0.7} disabled={actionBusy}>
-                  <Ionicons name="flag-outline" size={18} color={colors.textPrimary} />
-                  <Text style={styles.sheetOptionText}>Report</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.sheetOption} onPress={() => actionRow && confirmBlock(actionRow)} activeOpacity={0.7} disabled={actionBusy}>
-                  <Ionicons name="ban-outline" size={18} color={colors.accent} />
-                  <Text style={[styles.sheetOptionText, { color: colors.accent }]}>Block</Text>
-                </TouchableOpacity>
-              </>
-            ) : (
-              REPORT_REASONS.map(r => (
-                <TouchableOpacity key={r.key} style={styles.sheetOption} onPress={() => submitReport(r.key)} activeOpacity={0.7} disabled={actionBusy}>
-                  <Text style={styles.sheetOptionText}>{r.label}</Text>
-                </TouchableOpacity>
-              ))
-            )}
-            {actionBusy
-              ? <ActivityIndicator style={{ marginTop: SPACING.md }} color={colors.primary} />
-              : (
-                <TouchableOpacity style={styles.sheetCancel} onPress={closeActions} activeOpacity={0.7}>
-                  <Text style={styles.sheetCancelText}>Cancel</Text>
-                </TouchableOpacity>
-              )}
-          </TouchableOpacity>
-        </TouchableOpacity>
-      </Modal>
+      <UserActionSheet
+        user={actionRow}
+        onClose={() => setActionRow(null)}
+        onBlocked={removeFromLists}
+        friendAction={actionRow ? { ...friendActionLabel(actionRow), onPress: () => handleFriendAction(actionRow) } : undefined}
+      />
     </SafeAreaView>
   );
 }
@@ -520,31 +441,5 @@ function makeStyles(theme: Theme) {
   },
   scopeLabel: { fontSize: FONT_SIZES.xs, color: colors.textMuted },
   friendTag: { fontSize: FONT_SIZES.xs, color: colors.neonGreen, marginTop: 1 },
-
-  sheetOverlay: { flex: 1, backgroundColor: colors.bgOverlay, justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: colors.bgSecondary,
-    borderTopLeftRadius: RADIUS.xl,
-    borderTopRightRadius: RADIUS.xl,
-    padding: SPACING.lg,
-    paddingBottom: SPACING.xxxl,
-  },
-  sheetTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontWeight: FONT_WEIGHTS.black,
-    color: colors.textPrimary,
-    marginBottom: SPACING.md,
-  },
-  sheetOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.md,
-    paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderDefault,
-  },
-  sheetOptionText: { fontSize: FONT_SIZES.md, color: colors.textPrimary },
-  sheetCancel: { padding: SPACING.lg, alignItems: 'center', marginTop: SPACING.sm },
-  sheetCancelText: { color: colors.textMuted, fontWeight: FONT_WEIGHTS.bold, fontSize: FONT_SIZES.sm },
   });
 }
