@@ -1,5 +1,6 @@
 import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { File } from 'expo-file-system';
 import { supabase } from '@/lib/supabase';
 import { listAllInFolder, removeInBatches } from '@/utils/storageFolders';
@@ -10,7 +11,28 @@ const BUCKET = 'workout-photos';
 // this covers a full app session comfortably without re-signing on every render.
 const SIGNED_URL_TTL_SECONDS = 60 * 60; // 1 hour
 
-async function launchCamera(): Promise<string | null> {
+// Photos are shrunk on the phone before upload: a full-size camera photo is
+// several MB, and 1280px on the long side still looks sharp full-screen.
+// Re-encoding also drops EXIF (GPS, device info), like profile pictures.
+// The bucket has its own, looser limit as a backstop (see
+// supabase/migrations/20261224010000_workout_photo_limits.sql).
+const MAX_SIDE = 1280;
+const JPEG_QUALITY = 0.7;
+
+type PickedImage = { uri: string; width: number; height: number };
+
+async function shrinkPhoto({ uri, width, height }: PickedImage): Promise<string> {
+  const ctx = ImageManipulator.manipulate(uri);
+  // Only ever scale down. Giving one side keeps the proportions.
+  if (Math.max(width, height) > MAX_SIDE) {
+    ctx.resize(width >= height ? { width: MAX_SIDE } : { height: MAX_SIDE });
+  }
+  const rendered = await ctx.renderAsync();
+  const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY });
+  return saved.uri;
+}
+
+async function launchCamera(): Promise<PickedImage | null> {
   const permission = await ImagePicker.requestCameraPermissionsAsync();
   if (!permission.granted) {
     Alert.alert('Camera access needed', 'Enable camera access in Settings to take a workout photo.');
@@ -19,33 +41,43 @@ async function launchCamera(): Promise<string | null> {
   const result = await ImagePicker.launchCameraAsync({
     mediaTypes: ['images'],
     allowsEditing: true,
-    quality: 0.6,
+    quality: 1, // compression happens once, in shrinkPhoto
   });
-  return result.canceled ? null : (result.assets[0]?.uri ?? null);
+  return result.canceled ? null : (result.assets[0] ?? null);
 }
 
 // No media-library permission request: the system photo picker only returns
 // the image the user taps, so none is needed for images (see Expo's
 // ImagePicker docs) — requesting it just blocked users who'd denied access.
-async function launchLibrary(): Promise<string | null> {
+async function launchLibrary(): Promise<PickedImage | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     allowsEditing: true,
-    quality: 0.6,
+    quality: 1, // compression happens once, in shrinkPhoto
   });
-  return result.canceled ? null : (result.assets[0]?.uri ?? null);
+  return result.canceled ? null : (result.assets[0] ?? null);
 }
 
 // Shows the take-photo / choose-from-library / cancel prompt and returns the
-// local file:// URI the user picked, or null if they backed out at any point.
+// local file:// URI of the shrunk photo, or null if they backed out at any point.
 export function pickWorkoutPhoto(): Promise<string | null> {
   return new Promise((resolve) => {
+    const pickWith = async (launch: () => Promise<PickedImage | null>) => {
+      try {
+        const image = await launch();
+        resolve(image ? await shrinkPhoto(image) : null);
+      } catch (err) {
+        console.error('Failed to prepare workout photo:', err);
+        Alert.alert('Could not add photo', 'Please try again or choose a different photo.');
+        resolve(null);
+      }
+    };
     Alert.alert(
       'Add a photo',
       'Capture today’s session',
       [
-        { text: 'Take Photo', onPress: () => launchCamera().then(resolve) },
-        { text: 'Choose from Library', onPress: () => launchLibrary().then(resolve) },
+        { text: 'Take Photo', onPress: () => pickWith(launchCamera) },
+        { text: 'Choose from Library', onPress: () => pickWith(launchLibrary) },
         { text: 'Cancel', style: 'cancel', onPress: () => resolve(null) },
       ],
       { cancelable: true, onDismiss: () => resolve(null) }
