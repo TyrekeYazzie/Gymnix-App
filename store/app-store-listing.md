@@ -54,11 +54,11 @@ STAY MOTIVATED
 • Earn XP for every log and rank up
 • Keep your workout streak going
 • Unlock achievements as you hit milestones
-• Compete on leaderboards for level, strength, cardio and streak
+• Join the leaderboards, if you like, for level, strength, cardio and streak
 • Add friends by username and see how you stack up
 
 PRIVATE BY DEFAULT
-Your weight, meals, goals and workout photos are never shown to other users. Leaderboards show only your username, profile photo and one stat. You can report or block anyone, and delete your account and all of your data from Settings at any time.
+Your weight, meals, goals and workout photos are never shown to other users. You choose whether to join the public leaderboards, which show only your username, profile photo and one stat. You can report or block anyone, and delete your account and all of your data from Settings at any time.
 
 No ads. No tracking.
 ```
@@ -131,6 +131,10 @@ Gymnix is a personal fitness log: workouts, cardio, meals, water and body weight
 
 Demo account: the sign-in above has several days of sample data. You can also create a new account from the sign-up screen; it needs a real email address, because new accounts are confirmed through an emailed link.
 
+Leaderboards are opt-in: new users choose during setup, and can change it in Settings → Privacy.
+
+Calorie targets are estimates. Settings → Nutrition Goals shows the sources and a reminder to talk to a doctor.
+
 User-generated content (Guideline 1.2): the only content other users see is a username, an optional profile photo and one aggregate stat on the leaderboards, plus friend profiles after a request is accepted. There is no chat or free-text posting. Usernames and display names are checked against a filter for offensive words. On any leaderboard row, friend search result or friend request, tap the ••• button to Report or Block that user. Blocked users are managed in Settings → Blocked Users. Reports are reviewed by the developer within 24 hours, and offending accounts are removed. By signing up, users agree to the Terms of Service, which have a zero-tolerance policy for objectionable content and abusive users.
 
 Account deletion: Settings → Delete Account permanently deletes the account and all data immediately.
@@ -144,7 +148,7 @@ Data collection: **Yes, we collect data.** Tracking: **No** for every type.
 
 | Apple data type | Collected | Linked to user | Used for |
 |---|---|---|---|
-| Contact Info → Name | Yes (optional display name) | Yes | App Functionality |
+| Contact Info → Name | Yes (display name entered at sign-up) | Yes | App Functionality |
 | Contact Info → Email Address | Yes | Yes | App Functionality |
 | Health & Fitness → Health (height, weight, body-weight log) | Yes | Yes | App Functionality |
 | Health & Fitness → Fitness (workouts, cardio) | Yes | Yes | App Functionality |
@@ -153,7 +157,7 @@ Data collection: **Yes, we collect data.** Tracking: **No** for every type.
 | Identifiers → User ID (account ID, username) | Yes | Yes | App Functionality |
 | Diagnostics → Crash Data | Yes | No | App Functionality |
 | Diagnostics → Performance Data | Yes | No | App Functionality |
-| Other Data (age, sex, goals, activity level) | Yes | Yes | App Functionality |
+| Other Data (age, sex, goals, activity level, time zone) | Yes | Yes | App Functionality |
 
 Not collected: location, contacts, browsing/search history, purchases,
 financial info, sensitive info, device ID, advertising data, product
