@@ -75,7 +75,7 @@ export default function BlockedUsersScreen() {
         ) : blocked.length === 0 ? (
           <View style={styles.card}>
             <Text style={styles.emptyText}>
-              You haven't blocked anyone. To block someone, tap ••• next to their name on the leaderboard.
+              You haven't blocked anyone. To block someone, tap ••• next to their name on the leaderboard or in Friends.
             </Text>
           </View>
         ) : (

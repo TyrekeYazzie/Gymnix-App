@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, TextInput,
-  StyleSheet, ActivityIndicator, Alert,
+  StyleSheet, ActivityIndicator, Alert, Keyboard,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -9,6 +9,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '@/context/ThemeContext';
 import { useProfile } from '@/context/ProfileContext';
 import Avatar from '@/components/Avatar';
+import UserActionSheet, { ActionUser } from '@/components/UserActionSheet';
 import {
   FriendEntry, Relation, UserSearchResult,
   getMyFriends, searchUsers, sendFriendRequest, respondToFriendRequest, removeFriend, displayName,
@@ -29,6 +30,9 @@ export default function FriendsScreen() {
   const [loading, setLoading] = useState(true);
   const [entries, setEntries] = useState<FriendEntry[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  // Whose ••• menu (report/block) is open.
+  const [actionUser, setActionUser] = useState<ActionUser | null>(null);
 
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
@@ -112,6 +116,27 @@ export default function FriendsScreen() {
     );
   };
 
+  // Blocking also ends any friendship or request server-side; drop them from
+  // the screen now instead of waiting for a refetch.
+  const removeFromLists = (userId: string) => {
+    setEntries(p => p.filter(e => e.user_id !== userId));
+    setResults(p => p.filter(r => r.user_id !== userId));
+  };
+
+  const renderMore = (u: ActionUser) => (
+    <TouchableOpacity
+      // The keyboard would otherwise cover the menu.
+      onPress={() => { Keyboard.dismiss(); setActionUser(u); }}
+      disabled={busyId === u.user_id}
+      activeOpacity={0.7}
+      hitSlop={{ top: 12, bottom: 12, left: 6, right: 12 }}
+      accessibilityRole="button"
+      accessibilityLabel={`More options for ${displayName(u, 'this user')}`}
+    >
+      <Ionicons name="ellipsis-horizontal" size={16} color={colors.textMuted} />
+    </TouchableOpacity>
+  );
+
   const showingSearch = query.trim().replace(/^@/, '').length >= 2;
 
   return (
@@ -163,6 +188,7 @@ export default function FriendsScreen() {
                       <Text style={styles.username} numberOfLines={1}>@{u.username}</Text>
                     </View>
                     {renderAction(u.user_id, relationOf(u.user_id))}
+                    {renderMore(u)}
                   </View>
                 </View>
               ))
@@ -204,6 +230,7 @@ export default function FriendsScreen() {
                             </TouchableOpacity>
                           </View>
                         )}
+                        {renderMore(u)}
                       </View>
                     </View>
                   ))}
@@ -258,6 +285,7 @@ export default function FriendsScreen() {
                             <Text style={styles.pillText}>Cancel</Text>
                           </TouchableOpacity>
                         )}
+                        {renderMore(u)}
                       </View>
                     </View>
                   ))}
@@ -267,6 +295,8 @@ export default function FriendsScreen() {
           </>
         )}
       </ScrollView>
+
+      <UserActionSheet user={actionUser} onClose={() => setActionUser(null)} onBlocked={removeFromLists} />
     </SafeAreaView>
   );
 }
