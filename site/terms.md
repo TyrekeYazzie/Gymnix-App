@@ -5,7 +5,7 @@ title: Terms of Service
 
 # Terms of Service
 
-**Last updated: October 4, 2026**
+**Last updated: December 24, 2026**
 
 These Terms of Service ("Terms") govern your use of Gymnix ("the App,"
 "we," "us").
@@ -55,9 +55,9 @@ name or photo, hide an account from the leaderboards, or suspend an
 account that breaks this rule.
 
 If you see a name or photo that breaks these rules, tap ••• next to it on
-the leaderboard to report or block that user. We review reports within 24
-hours. Blocking hides you and that user from each other on the
-leaderboards; you can unblock them any time in **Settings → Blocked
+the leaderboard, in friend search or on a friend request to report or block
+that user. We review reports within 24 hours. Blocking hides you and that
+user from each other on the leaderboards and in friend search; you can unblock them any time in **Settings → Blocked
 Users**.
 
 ## No Warranty
