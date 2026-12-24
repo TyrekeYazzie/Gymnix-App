@@ -15,6 +15,26 @@ export const REPORT_REASONS: { key: ReportReason; label: string }[] = [
 
 export type BlockedUser = { user_id: string; username: string | null; full_name: string | null; avatar_path: string | null; blocked_at: string };
 
+// Shown when the server's name filter refuses a name (see
+// supabase/migrations/20261224000000_name_filter.sql).
+export const NAME_NOT_ALLOWED = "That name isn't allowed. Please choose a different one.";
+
+/**
+ * Asks the server whether a name passes its filter. False only on a definite
+ * no: if the check itself fails, the save goes ahead and the database trigger
+ * still has the final say.
+ */
+export async function isNameAllowed(name: string, isUsername = false): Promise<boolean> {
+  const { data, error } = await supabase.rpc('is_name_allowed', { p_name: name, p_is_username: isUsername });
+  if (error) { console.warn('Failed to check name:', error.message); return true; }
+  return data !== false;
+}
+
+/** True when a profile save was refused by the name filter's trigger. */
+export function isNameFilterError(error: { message: string }): boolean {
+  return error.message === 'username_not_allowed' || error.message === 'name_not_allowed';
+}
+
 export async function reportUser(
   reportedId: string,
   reason: ReportReason,

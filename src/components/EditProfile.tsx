@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useProfile } from '@/context/ProfileContext'
 import { useTheme } from '@/context/ThemeContext'
 import { validateName, sanitizeInput } from '@/utils/validation'
+import { isNameFilterError, NAME_NOT_ALLOWED } from '@/lib/moderation'
 import {
   FONT_SIZES, FONT_WEIGHTS,
   SPACING, RADIUS, Theme
@@ -144,6 +145,10 @@ export default function EditProfile() {
       .single()
 
     if (error) {
+      if (isNameFilterError(error)) {
+        Alert.alert('Invalid Name', NAME_NOT_ALLOWED)
+        return
+      }
       Alert.alert('Error', `Could not save profile: ${error.message}`)
       return
     }

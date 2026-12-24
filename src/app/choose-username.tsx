@@ -12,9 +12,10 @@ import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/context/ProfileContext';
 import { useTheme } from '@/context/ThemeContext';
 import { USERNAME_PATTERN, normalizeUsername, isUsernameAvailable } from '@/lib/friends';
+import { isNameAllowed, isNameFilterError } from '@/lib/moderation';
 import { FONT_SIZES, FONT_WEIGHTS, SPACING, RADIUS, Theme } from '@/constants/theme';
 
-type Availability = 'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'error';
+type Availability = 'idle' | 'checking' | 'available' | 'taken' | 'invalid' | 'blocked' | 'error';
 
 // Shown by _layout to any signed-in account without a username — new users
 // right after signup (before onboarding), existing users once, on their next
@@ -40,8 +41,9 @@ export default function ChooseUsernameScreen() {
     setAvailability('checking');
     const seq = ++checkSeq.current;
     const t = setTimeout(async () => {
-      const ok = await isUsernameAvailable(username);
+      const [ok, allowed] = await Promise.all([isUsernameAvailable(username), isNameAllowed(username, true)]);
       if (seq !== checkSeq.current) return;
+      if (!allowed) { setAvailability('blocked'); return; }
       setAvailability(ok === null ? 'error' : ok ? 'available' : 'taken');
     }, 400);
     return () => clearTimeout(t);
@@ -59,6 +61,7 @@ export default function ChooseUsernameScreen() {
     if (error) {
       // 23505 = someone grabbed it between the check and the save.
       if (error.code === '23505') { setAvailability('taken'); return; }
+      if (isNameFilterError(error)) { setAvailability('blocked'); return; }
       Alert.alert('Could not save', 'Check your connection and try again.');
       return;
     }
@@ -77,6 +80,7 @@ export default function ChooseUsernameScreen() {
     available: { text: `@${username} is available`, color: colors.neonGreen },
     taken:     { text: `@${username} is taken — try another`, color: colors.accent },
     invalid:   { text: 'Use 3–20 letters, numbers or _', color: colors.accent },
+    blocked:   { text: "That username isn't allowed — try another", color: colors.accent },
     error:     { text: "Couldn't check — check your connection", color: colors.accent },
   }[availability];
 

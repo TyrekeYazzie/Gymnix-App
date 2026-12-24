@@ -14,6 +14,7 @@ import { EMAIL_CONFIRMED_URL, PRIVACY_URL, TERMS_URL } from '@/constants/links';
 import PasswordInput from '@/components/PasswordInput';
 import ResendConfirmation from '@/components/ResendConfirmation';
 import { validateName, validateEmail, validatePassword, sanitizeInput } from '@/utils/validation';
+import { isNameAllowed, NAME_NOT_ALLOWED } from '@/lib/moderation';
 
 // Plain-language versions of the sign-up errors people actually hit.
 function signupErrorMessage(error: AuthError): string {
@@ -73,6 +74,7 @@ export default function Signup() {
     setLoading(true);
     let signedIn = false;
     try {
+      if (!(await isNameAllowed(cleanName))) { setError(NAME_NOT_ALLOWED); return; }
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password,

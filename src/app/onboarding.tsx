@@ -13,6 +13,7 @@ import { useProfile } from '@/context/ProfileContext';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/context/ThemeContext';
 import { validateName, sanitizeInput } from '@/utils/validation';
+import { isNameFilterError, NAME_NOT_ALLOWED } from '@/lib/moderation';
 import {
   FONT_WEIGHTS,
   SPACING, RADIUS, Theme, Colors
@@ -138,6 +139,7 @@ export default function OnboardingScreen() {
 
     setSaving(false);
     if (error) {
+      if (isNameFilterError(error)) { Alert.alert('Check your name', NAME_NOT_ALLOWED); return; }
       console.error('Failed to save onboarding:', error.message);
       Alert.alert('Could not save', 'Check your connection and try again.');
       return;
