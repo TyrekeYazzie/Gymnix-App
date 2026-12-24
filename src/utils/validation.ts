@@ -106,6 +106,25 @@ export function validateName(name: string): { isValid: boolean; error?: string }
   return { isValid: true }
 }
 
+// The Terms require users to be at least 13.
+export const MIN_AGE = 13
+
+/**
+ * Validates an optional age field. Empty is fine: it means "not set".
+ * @param age - The text typed into the field
+ */
+export function validateAge(age: string): { isValid: boolean; error?: string } {
+  if (!age.trim()) return { isValid: true }
+  const n = Number(age)
+  if (isNaN(n) || n < 1 || n > 120) {
+    return { isValid: false, error: 'Please enter a valid age, or leave it blank' }
+  }
+  if (n < MIN_AGE) {
+    return { isValid: false, error: `You must be at least ${MIN_AGE} years old to use Gymnix` }
+  }
+  return { isValid: true }
+}
+
 /**
  * Sanitizes user input to prevent XSS and injection attacks.
  * Removes potentially dangerous characters while preserving valid text.

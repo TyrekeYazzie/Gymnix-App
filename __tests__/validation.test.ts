@@ -1,4 +1,4 @@
-import { validateName, validatePassword, validateEmail, sanitizeInput } from '@/utils/validation';
+import { validateName, validatePassword, validateEmail, sanitizeInput, validateAge } from '@/utils/validation';
 
 describe('validateName', () => {
   it('accepts real names from any language', () => {
@@ -34,5 +34,17 @@ describe('validateEmail', () => {
 describe('sanitizeInput', () => {
   it('trims and strips tags and brackets', () => {
     expect(sanitizeInput('  <b>Hi</b> [x] ')).toBe('Hi x');
+  });
+});
+
+describe('validateAge', () => {
+  test('blank means not set, and 13 and up is fine', () => {
+    for (const age of ['', ' ', '13', '25', '120']) expect(validateAge(age).isValid).toBe(true);
+  });
+  test('under 13 is refused, matching the Terms', () => {
+    expect(validateAge('12')).toEqual({ isValid: false, error: 'You must be at least 13 years old to use Gymnix' });
+  });
+  test('nonsense is refused', () => {
+    for (const age of ['0', '-5', '121', 'abc']) expect(validateAge(age).isValid).toBe(false);
   });
 });

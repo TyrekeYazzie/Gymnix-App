@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 import { useProfile } from '@/context/ProfileContext'
 import { useTheme } from '@/context/ThemeContext'
-import { validateName, sanitizeInput } from '@/utils/validation'
+import { validateAge, validateName, sanitizeInput } from '@/utils/validation'
 import { isNameFilterError, NAME_NOT_ALLOWED } from '@/lib/moderation'
 import {
   FONT_SIZES, FONT_WEIGHTS,
@@ -102,7 +102,7 @@ export default function EditProfile() {
   const saveProfile = async () => {
     if (!user) return
 
-    // Same rule as sign-up: the name shows on public leaderboards.
+    // Same rule as sign-up: other people can see the name.
     const cleanName = sanitizeInput(name)
     const nameCheck = validateName(cleanName)
     if (!nameCheck.isValid) {
@@ -111,8 +111,9 @@ export default function EditProfile() {
     }
 
     const ageNum = Number(age)
-    if (age && (isNaN(ageNum) || ageNum < 1 || ageNum > 120)) {
-      Alert.alert('Invalid Age', 'Please enter an age between 1 and 120')
+    const ageCheck = validateAge(age)
+    if (!ageCheck.isValid) {
+      Alert.alert('Invalid Age', ageCheck.error!)
       return
     }
     if (heightCm < 50 || heightCm > 300) {
